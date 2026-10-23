@@ -1,90 +1,132 @@
+<div align="center">
+
 # Koperasi POS
 
-Aplikasi point of sale dan manajemen koperasi berbasis Laravel. Sistem ini menggabungkan transaksi kasir dan inventori dengan pengelolaan simpanan, pinjaman, angsuran, serta akses anggota.
+**Aplikasi point of sale dan manajemen koperasi untuk mengelola transaksi, inventori, simpanan, pinjaman, dan layanan anggota dalam satu sistem.**
+
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](composer.json)
+[![Laravel](https://img.shields.io/badge/Laravel-11-FF2D20?logo=laravel&logoColor=white)](composer.json)
+[![Livewire](https://img.shields.io/badge/Livewire-3-FB70A9?logo=livewire&logoColor=white)](composer.json)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)](package.json)
+[![Database](https://img.shields.io/badge/database-SQLite%20(default)-003B57?logo=sqlite&logoColor=white)](.env.example)
+
+[Fitur](#fitur) · [Tangkapan layar](#tangkapan-layar) · [Alur kerja](#alur-kerja) · [Mulai cepat](#mulai-cepat) · [Akun demo](#akun-demo) · [Pengujian](#pengujian)
+
+</div>
+
+---
+
+## Tentang
+
+Koperasi POS menyatukan operasional toko dan layanan keuangan koperasi. Aplikasi ini menyediakan
+kasir dan pengelolaan stok untuk operasional harian, serta fitur simpanan, pinjaman, dan angsuran
+untuk anggota.
 
 ## Fitur
 
-- **Point of sale** untuk transaksi kasir dan riwayat transaksi.
-- **Inventori** untuk produk, kategori, satuan, lokasi, stok, pergerakan stok, dan penerimaan barang (GRN).
-- **Keuangan koperasi** untuk simpanan, pinjaman, angsuran, dan pencairan tunai.
-- **Portal anggota** untuk melihat ringkasan dan riwayat keuangan pribadi.
-- **Laporan** transaksi dan riwayat shift.
-- **Akses berbasis peran dan izin** menggunakan Spatie Laravel Permission.
-- **Antarmuka reaktif** menggunakan Livewire dan Tailwind CSS.
+| Modul | Yang bisa dilakukan |
+|---|---|
+| **Point of sale** | Memproses transaksi kasir, mengelola cash drawer, dan melihat riwayat transaksi. |
+| **Inventori** | Mengelola produk, kategori, satuan, lokasi, harga, stok, pergerakan stok, dan penerimaan barang (GRN). |
+| **Keuangan koperasi** | Mengelola simpanan, pinjaman, angsuran, pembayaran angsuran, dan pencairan tunai. |
+| **Portal anggota** | Melihat ringkasan, simpanan, pinjaman, angsuran, pencairan, dan riwayat wallet milik sendiri. |
+| **Laporan** | Meninjau riwayat transaksi dan shift kasir. |
+| **Pengguna dan akses** | Mengelola pengguna serta peran dan izin Admin, Kasir, dan Anggota. |
+| **Antarmuka** | Menggunakan komponen reaktif Livewire dengan styling Tailwind CSS. |
 
-## Teknologi
+## Tangkapan layar
 
-| Komponen | Teknologi |
-| --- | --- |
+![Pratinjau halaman dashboard](public/dashboard.png)
+
+<sub>Gambar di atas merupakan pratinjau yang tersedia di repository, bukan tangkapan layar data produksi.</sub>
+
+## Alur kerja
+
+```mermaid
+flowchart LR
+    K["Kasir"] --> POS["Transaksi POS"]
+    POS --> S["Stok dan pergerakan stok"]
+    POS --> L["Riwayat transaksi"]
+    G["Penerimaan barang (GRN)"] --> S
+    A["Anggota"] --> SIM["Simpanan"]
+    A --> PIN["Pinjaman"]
+    PIN --> ANG["Angsuran"]
+    A --> PORTAL["Ringkasan dan riwayat pribadi"]
+    SIM --> PORTAL
+    ANG --> PORTAL
+    POS --> R["Laporan transaksi dan shift"]
+```
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+    U([Browser]) --> L["Laravel 11<br/>Routes, controllers, Livewire"]
+    L --> DB[("Database<br/>SQLite default")]
+    L --> UI["Vite + Tailwind CSS"]
+```
+
+Laravel menangani autentikasi, routing, logika aplikasi, dan akses data. Sebagian besar halaman
+operasional dibangun sebagai komponen Livewire.
+
+| Lapisan | Teknologi |
+|---|---|
 | Backend | PHP 8.2+, Laravel 11 |
-| UI | Livewire 3, Tailwind CSS, Vite |
-| Database | SQLite secara default; dapat disesuaikan melalui konfigurasi Laravel |
-| Akses | Laravel Breeze, Spatie Laravel Permission |
+| UI | Livewire 3, Laravel Breeze, Tailwind CSS 3, Vite |
+| Database | SQLite secara default; konfigurasi koneksi mengikuti Laravel |
+| Akses berbasis peran | Spatie Laravel Permission |
 | Wallet | Bavix Laravel Wallet |
+| Pengujian | PHPUnit |
 
-## Persyaratan
+## Mulai cepat
 
-- PHP 8.2 atau lebih baru, dengan ekstensi yang dibutuhkan Laravel dan `pgsql` (diwajibkan oleh dependensi Composer proyek).
-- Composer.
-- Node.js dan npm.
-- Git.
-- Database sesuai konfigurasi pada berkas `.env`.
+**Prasyarat:** PHP 8.2+, Composer, Node.js dan npm, serta Git. Dependensi Composer proyek juga
+mensyaratkan ekstensi PHP `pgsql`; konfigurasi database bawaan menggunakan SQLite sehingga ekstensi
+`pdo_sqlite` juga perlu aktif.
 
-> `.env.example` menggunakan SQLite. Pastikan ekstensi SQLite PHP aktif. Bila menggunakan PostgreSQL, siapkan server/database lalu sesuaikan variabel `DB_*`.
+Contoh berikut menggunakan PowerShell di Windows:
 
-## Instalasi Lokal
-
-Clone repository dan masuk ke folder proyek:
-
-```bash
+```powershell
+# Clone repository
 git clone https://github.com/ryanmhildan/koperasi-pos.git
-cd koperasi-pos
-```
+Set-Location koperasi-pos
 
-> Contoh perintah berikut ditulis untuk PowerShell di Windows.
-
-Pasang dependensi PHP dan JavaScript:
-
-```powershell
+# Pasang dependensi
 composer install
-npm install
-```
+npm ci
 
-Siapkan konfigurasi lokal dan database SQLite:
+# Buat konfigurasi lokal dan database SQLite jika belum ada
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+if (-not (Test-Path database\database.sqlite)) {
+    New-Item -ItemType File database\database.sqlite | Out-Null
+}
 
-```powershell
-Copy-Item .env.example .env
-if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite | Out-Null }
+# Siapkan aplikasi dan data awal
 php artisan key:generate
-```
-
-Jalankan migrasi dan data contoh:
-
-```powershell
 php artisan migrate --seed
-```
 
-> Jika Anda sudah memiliki `.env`, jangan menimpanya dengan `.env.example`. Cukup pastikan nilai database dan `APP_KEY` sudah benar.
-
-Jalankan aplikasi dalam mode pengembangan:
-
-```powershell
+# Jalankan server, worker, log viewer, dan Vite untuk pengembangan
 composer run dev
 ```
 
-Buka [http://localhost:8000](http://localhost:8000). Perintah tersebut menjalankan server Laravel, queue worker, log viewer, dan Vite.
+Buka <http://localhost:8000>. Jika Anda sudah memiliki `.env`, periksa konfigurasi database dan
+`APP_KEY` tanpa menimpa file tersebut. Untuk database selain SQLite, sesuaikan variabel `DB_*`
+sebelum menjalankan migrasi.
 
-## Akun Demo
+## Akun demo
 
-Seeder membuat akun admin berikut:
+Seeder membuat akun berikut dengan kata sandi awal yang sama:
 
-| Email | Kata sandi |
-| --- | --- |
-| `admin@koperasi.com` | `password` |
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin | `admin@koperasi.com` | `password` |
+| Kasir | `kasir1@koperasi.com` | `password` |
+| Anggota | `anggota1@koperasi.com` sampai `anggota5@koperasi.com` | `password` |
 
-> Akun ini hanya untuk pengembangan lokal. Ganti kata sandinya dan jangan gunakan kredensial demo di lingkungan produksi.
+Akun ini hanya untuk pengembangan lokal. Ganti kata sandi sebelum penggunaan nyata dan jangan
+gunakan kredensial demo di lingkungan produksi.
 
-## Pengembangan dan Pengujian
+## Pengujian
 
 Jalankan test suite Laravel:
 
@@ -92,22 +134,35 @@ Jalankan test suite Laravel:
 php artisan test
 ```
 
-Buat aset frontend untuk build:
+Buat build aset frontend:
 
 ```powershell
 npm run build
 ```
 
-## Konfigurasi Database
+## Struktur repository
 
-Konfigurasi koneksi berada di `.env`. Untuk menggunakan database selain SQLite, ubah nilai `DB_CONNECTION` dan variabel koneksi terkait, lalu jalankan migrasi:
-
-```powershell
-php artisan migrate --seed
+```text
+app/
+  Http/Controllers/    Controller HTTP
+  Livewire/            Halaman dan komponen interaktif
+  Models/              Model Eloquent
+database/
+  migrations/          Skema database
+  seeders/             Peran, izin, pengguna, dan data awal
+resources/
+  css/                 Sumber stylesheet
+  js/                  Sumber JavaScript
+  views/               Template Blade
+routes/                Definisi route aplikasi
+tests/
+  Feature/             Pengujian fitur dan alur aplikasi
+  Unit/                Pengujian unit
 ```
 
-> Jangan pernah mengunggah `.env`, kredensial database, token, atau kunci aplikasi ke repository.
+## Konfigurasi dan keamanan
 
-## Lisensi
-
-Periksa berkas lisensi atau kebijakan distribusi repository sebelum menggunakan proyek ini di luar lingkungan internal.
+- Konfigurasi lokal disimpan di `.env`; file tersebut tidak boleh dimasukkan ke repository.
+- `.env.example` menggunakan SQLite sebagai konfigurasi database awal.
+- Akses fitur aplikasi dibatasi menggunakan autentikasi, peran, dan izin.
+- Ganti kredensial bawaan seeder sebelum aplikasi digunakan di luar pengembangan lokal.
