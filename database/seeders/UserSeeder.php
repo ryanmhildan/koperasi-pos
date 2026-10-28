@@ -81,5 +81,10 @@ class UserSeeder extends Seeder
                 'is_active' => false, // This user should not be able to log in
             ]
         );
+
+        // Main koperasi wallet used by the koperasi dashboard and angsuran payments
+        if (!$koperasi->hasWallet('utama')) {
+            $koperasi->createWallet(['name' => 'Utama', 'slug' => 'utama']);
+        }
     }
 }

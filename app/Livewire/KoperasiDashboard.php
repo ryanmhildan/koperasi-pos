@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Bavix\Wallet\Interfaces\Wallet;
 use Livewire\WithPagination;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class KoperasiDashboard extends Component
 {
@@ -149,7 +150,8 @@ class KoperasiDashboard extends Component
 
     public function render()
     {
-        $transactions = collect();
+        // Empty paginator (not a plain collection) so the view can still call ->links()
+        $transactions = new LengthAwarePaginator([], 0, 10);
         $koperasiWallet = $this->getKoperasiWallet();
         if ($koperasiWallet) {
             $transactions = $koperasiWallet->transactions()->latest()->paginate(10);
