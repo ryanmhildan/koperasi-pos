@@ -5,7 +5,11 @@ namespace App\Livewire;
 use Livewire\Component;
 use App\Models\{Product, SalesTransaction, SalesTransactionDetail, CashDrawer, Stock, Price, Location, SellingPrice, StockMovement};
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Bavix\Wallet\Exceptions\BalanceIsEmpty;
+use Bavix\Wallet\Exceptions\InsufficientFunds;
 use Illuminate\Support\Str;
+use App\Exceptions\PosTransactionException;
 
 class PosKasir extends Component
 {
@@ -308,85 +312,109 @@ class PosKasir extends Component
             return;
         }
 
-        $simpananWallet = null;
-        // Wallet specific logic
-        if ($this->transactionType === 'wallet') {
-            if (!$this->selected_customer) {
-                session()->flash('error', 'Pilih pelanggan untuk transaksi wallet.');
-                return;
-            }
-
-            $simpananWallet = $this->selected_customer->getWallet('simpanan');
-
-            if (!$simpananWallet || $simpananWallet->balance < $this->total) {
-                session()->flash('error', 'Saldo simpanan pelanggan tidak mencukupi.');
-                return;
-            }
+        if ($this->transactionType === 'wallet' && !$this->selected_customer) {
+            session()->flash('error', 'Pilih pelanggan untuk transaksi wallet.');
+            return;
         }
 
-        $transaction = SalesTransaction::create([
-            'transaction_number' => 'TRX-' . date('Ymd') . '-' . Str::random(6),
-            'user_id' => $this->selected_customer->user_id ?? null, // Use selected customer if available, otherwise null
-            'cashier_id' => auth()->id(),
-            'drawer_id' => $this->cashDrawer->drawer_id,
-            'transaction_date' => today(),
-            'transaction_time' => now()->format('H:i:s'),
-            'sub_total' => $this->total,
-            'discount' => 0,
-            'total_amount' => $this->total,
-            'payment_method' => $this->transactionType,
-            'status' => 'completed',
-        ]);
+        // Recompute from the cart so the stored total always matches the line items.
+        $this->calculateTotal();
 
-        foreach ($this->cart as $item) {
-            // Fetch the cost price for the product at the drawer's location
-            $costPrice = Price::where('product_id', $item['product_id'])
-                              ->where('location_id', $this->cashDrawer->location_id)
-                              ->value('average_price');
+        try {
+            $transaction = DB::transaction(function () {
+                $locationId = $this->cashDrawer->location_id;
 
-            SalesTransactionDetail::create([
-                'transaction_id' => $transaction->transaction_id,
-                'product_id' => $item['product_id'],
-                'quantity' => $item['quantity'],
-                'selling_price' => $item['price'],
-                'average_price' => $costPrice, // Save the cost price
-                'total_price' => $item['price'] * $item['quantity'],
-            ]);
+                // Lock every stock row first so two cashiers cannot sell the same last unit.
+                // Sorted by product_id so concurrent transactions lock in the same order (no deadlock).
+                $items = collect($this->cart)->sortBy('product_id');
+                $stocks = [];
+                foreach ($items as $item) {
+                    $stock = Stock::where('product_id', $item['product_id'])
+                                  ->where('location_id', $locationId)
+                                  ->lockForUpdate()
+                                  ->first();
 
-            // Update stock
-            $stock = Stock::where('product_id', $item['product_id'])
-                          ->where('location_id', $this->cashDrawer->location_id)
-                          ->first();
-            if ($stock) {
-                $stock->decrement('current_stock', $item['quantity']);
+                    if (!$stock || $stock->current_stock < $item['quantity']) {
+                        throw new PosTransactionException("Stok {$item['name']} tidak mencukupi.");
+                    }
+                    $stocks[$item['product_id']] = $stock;
+                }
 
-                // Create Stock Movement Record for sales
-                StockMovement::create([
-                    'product_id' => $item['product_id'],
-                    'location_id' => $this->cashDrawer->location_id,
-                    'movement_type' => 'out',
-                    'quantity' => $item['quantity'],
-                    'average_price' => $costPrice, // The cost price at the time of sale
-                    'reference_type' => 'sales',
-                    'reference_id' => $transaction->transaction_id,
-                    'movement_date' => today(),
-                    'created_by' => auth()->id(),
+                $simpananWallet = null;
+                if ($this->transactionType === 'wallet') {
+                    $simpananWallet = $this->selected_customer->getWallet('simpanan');
+                    if (!$simpananWallet || $simpananWallet->balance < $this->total) {
+                        throw new PosTransactionException('Saldo simpanan pelanggan tidak mencukupi.');
+                    }
+                }
+
+                $transaction = SalesTransaction::create([
+                    'transaction_number' => 'TRX-' . date('Ymd') . '-' . Str::random(6),
+                    'user_id' => $this->selected_customer->user_id ?? null,
+                    'cashier_id' => auth()->id(),
+                    'drawer_id' => $this->cashDrawer->drawer_id,
+                    'transaction_date' => today(),
+                    'transaction_time' => now()->format('H:i:s'),
+                    'sub_total' => $this->total,
+                    'discount' => 0,
+                    'total_amount' => $this->total,
+                    'payment_method' => $this->transactionType,
+                    'status' => 'completed',
                 ]);
-            }
-        }
 
-        // Update cash drawer or wallet
-        if ($this->transactionType === 'cash') {
-            $this->cashDrawer->increment('total_sales', $this->total);
-        } elseif ($this->transactionType === 'wallet') {
-            if ($simpananWallet) { // Check if wallet exists again for safety
-                $simpananWallet->withdraw($this->total, ['description' => 'Pembelian di POS', 'reference_id' => $transaction->transaction_id]);
-            }
+                foreach ($items as $item) {
+                    $costPrice = Price::where('product_id', $item['product_id'])
+                                      ->where('location_id', $locationId)
+                                      ->value('average_price');
+
+                    SalesTransactionDetail::create([
+                        'transaction_id' => $transaction->transaction_id,
+                        'product_id' => $item['product_id'],
+                        'quantity' => $item['quantity'],
+                        'selling_price' => $item['price'],
+                        'average_price' => $costPrice,
+                        'total_price' => $item['price'] * $item['quantity'],
+                    ]);
+
+                    $stocks[$item['product_id']]->decrement('current_stock', $item['quantity']);
+
+                    StockMovement::create([
+                        'product_id' => $item['product_id'],
+                        'location_id' => $locationId,
+                        'movement_type' => 'out',
+                        'quantity' => $item['quantity'],
+                        'average_price' => $costPrice,
+                        'reference_type' => 'sales',
+                        'reference_id' => $transaction->transaction_id,
+                        'movement_date' => today(),
+                        'created_by' => auth()->id(),
+                    ]);
+                }
+
+                if ($this->transactionType === 'cash') {
+                    $this->cashDrawer->increment('total_sales', $this->total);
+                } elseif ($simpananWallet) {
+                    $simpananWallet->withdraw($this->total, ['description' => 'Pembelian di POS', 'reference_id' => $transaction->transaction_id]);
+                }
+
+                return $transaction;
+            });
+        } catch (PosTransactionException $e) {
+            session()->flash('error', $e->getMessage());
+            $this->loadProducts();
+            return;
+        } catch (InsufficientFunds|BalanceIsEmpty $e) {
+            session()->flash('error', 'Saldo simpanan pelanggan tidak mencukupi.');
+            return;
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Transaksi gagal diproses, tidak ada data yang tersimpan. Silakan coba lagi.');
+            return;
         }
 
         $this->reset(['cart', 'total', 'search', 'cashReceived', 'change', 'selected_customer']);
         $this->loadProducts();
-        
+
         session()->flash('success', 'Transaksi berhasil! No: ' . $transaction->transaction_number);
         $this->confirmingTransaction = false;
         $this->dispatch('close-modal', 'confirm-transaction');
