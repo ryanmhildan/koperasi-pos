@@ -6,6 +6,9 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
+use Livewire\Livewire;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +25,12 @@ class AppServiceProvider extends ServiceProvider
         Component::macro('authorize', function ($ability, $arguments = []) {
             abort_unless(auth()->user()->can($ability, $arguments), 403);
         });
+
+        // Re-check route permissions on every Livewire update request, not only on page load.
+        Livewire::addPersistentMiddleware([
+            PermissionMiddleware::class,
+            RoleMiddleware::class,
+        ]);
 
         Gate::define('isAnggota', function ($user) {
             return $user->hasRole('Anggota') || $user->hasRole('Admin');
