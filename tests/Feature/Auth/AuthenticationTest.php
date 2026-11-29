@@ -25,7 +25,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $component = Volt::test('pages.auth.login')
-            ->set('form.email', $user->email)
+            ->set('form.nrp', $user->nrp)
             ->set('form.password', 'password');
 
         $component->call('login');
@@ -42,7 +42,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $component = Volt::test('pages.auth.login')
-            ->set('form.email', $user->email)
+            ->set('form.nrp', $user->nrp)
             ->set('form.password', 'wrong-password');
 
         $component->call('login');
@@ -64,21 +64,16 @@ class AuthenticationTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSeeVolt('layout.navigation');
+            ->assertSee($user->full_name)
+            ->assertSee(route('logout'));
     }
 
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user);
-
-        $component = Volt::test('layout.navigation');
-
-        $component->call('logout');
-
-        $component
-            ->assertHasNoErrors()
+        $this->actingAs($user)
+            ->post('/logout')
             ->assertRedirect('/');
 
         $this->assertGuest();

@@ -70,10 +70,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/top-up-simpanan', \App\Livewire\TopUpSimpanan::class)->name('top-up-simpanan');
     });
     
-    // Profile route from Laravel Breeze
-    Route::get('/profile', function () {
-        return view('profile.edit');
-    })->name('profile.edit');
+    Route::view('/profile', 'profile')->name('profile');
 
 });
 

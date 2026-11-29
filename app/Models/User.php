@@ -29,6 +29,38 @@ class User extends Authenticatable
         'is_active' => 'boolean',
     ];
 
+    /** Wallets every Anggota needs: simpanan (savings), pinjaman (loans), operasional. */
+    public function ensureMemberWallets(): void
+    {
+        foreach (['simpanan', 'pinjaman', 'operasional'] as $slug) {
+            if (!$this->hasWallet($slug)) {
+                $this->createWallet(['name' => $slug, 'slug' => $slug]);
+            }
+        }
+    }
+
+    /**
+     * Why this account must not be deleted, or null if it can be.
+     * simpanan, pinjaman and cash_out_transactions cascade on user delete, so deleting
+     * a member with history would silently wipe the koperasi's financial records.
+     */
+    public function deletionBlockedReason(): ?string
+    {
+        if ($this->hasRole('Admin')) {
+            return 'Akun Admin tidak bisa dihapus sendiri.';
+        }
+
+        $walletIds = $this->wallets()->pluck('id');
+        $hasRecords = $this->simpanan()->exists()
+            || $this->pinjaman()->exists()
+            || CashOutTransaction::where('user_id', $this->user_id)->exists()
+            || \Bavix\Wallet\Models\Transaction::whereIn('wallet_id', $walletIds)->exists();
+
+        return $hasRecords
+            ? 'Akun yang punya riwayat simpanan, pinjaman, atau transaksi tidak bisa dihapus. Hubungi pengurus koperasi.'
+            : null;
+    }
+
     // Relationships
     public function simpanan()
     {

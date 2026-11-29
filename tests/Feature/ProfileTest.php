@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Volt\Volt;
+use Database\Seeders\RolePermissionSeeder;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -31,7 +32,7 @@ class ProfileTest extends TestCase
         $this->actingAs($user);
 
         $component = Volt::test('profile.update-profile-information-form')
-            ->set('name', 'Test User')
+            ->set('full_name', 'Test User')
             ->set('email', 'test@example.com')
             ->call('updateProfileInformation');
 
@@ -41,7 +42,7 @@ class ProfileTest extends TestCase
 
         $user->refresh();
 
-        $this->assertSame('Test User', $user->name);
+        $this->assertSame('Test User', $user->full_name);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
     }
@@ -53,7 +54,7 @@ class ProfileTest extends TestCase
         $this->actingAs($user);
 
         $component = Volt::test('profile.update-profile-information-form')
-            ->set('name', 'Test User')
+            ->set('full_name', 'Test User')
             ->set('email', $user->email)
             ->call('updateProfileInformation');
 
@@ -95,6 +96,40 @@ class ProfileTest extends TestCase
         $component
             ->assertHasErrors('password')
             ->assertNoRedirect();
+
+        $this->assertNotNull($user->fresh());
+    }
+
+    public function test_member_with_savings_cannot_delete_their_account(): void
+    {
+        $user = User::factory()->create();
+        $user->ensureMemberWallets();
+        $user->getWallet('simpanan')->deposit(50000);
+
+        $this->actingAs($user);
+
+        Volt::test('profile.delete-user-form')
+            ->set('password', 'password')
+            ->call('deleteUser')
+            ->assertHasErrors('password')
+            ->assertNoRedirect();
+
+        $this->assertAuthenticated();
+        $this->assertNotNull($user->fresh());
+    }
+
+    public function test_admin_cannot_delete_their_own_account(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $user = User::factory()->create();
+        $user->assignRole('Admin');
+
+        $this->actingAs($user);
+
+        Volt::test('profile.delete-user-form')
+            ->set('password', 'password')
+            ->call('deleteUser')
+            ->assertHasErrors('password');
 
         $this->assertNotNull($user->fresh());
     }

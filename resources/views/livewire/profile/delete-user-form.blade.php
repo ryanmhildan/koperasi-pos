@@ -1,7 +1,9 @@
 <?php
 
 use App\Livewire\Actions\Logout;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Volt\Component;
 
 new class extends Component
@@ -17,7 +19,25 @@ new class extends Component
             'password' => ['required', 'string', 'current_password'],
         ]);
 
-        tap(Auth::user(), $logout(...))->delete();
+        $user = Auth::user();
+
+        if ($reason = $user->deletionBlockedReason()) {
+            $this->addError('password', $reason);
+            return;
+        }
+
+        try {
+            DB::transaction(function () use ($user) {
+                $user->wallets()->delete(); // empty wallets only: deletionBlockedReason() checked for transactions
+                $user->delete();
+            });
+        } catch (QueryException $e) {
+            // Still referenced elsewhere (e.g. as cashier on a sale or creator of a stock movement).
+            $this->addError('password', 'Akun ini masih dipakai di data lain dan tidak bisa dihapus. Hubungi pengurus koperasi.');
+            return;
+        }
+
+        $logout();
 
         $this->redirect('/', navigate: true);
     }

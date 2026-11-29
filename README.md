@@ -142,9 +142,8 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 16 test lulus, 14 gagal. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
-memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya, dan hanya berjalan di PostgreSQL. Yang gagal adalah test autentikasi dan profil bawaan
-Breeze, yang belum disesuaikan dengan login NRP dan skema tabel `users` milik aplikasi ini.
+Status saat ini: 35 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya, dan hanya berjalan di PostgreSQL.
 
 Build aset frontend untuk produksi:
 
@@ -183,3 +182,9 @@ api/index.php          Entry point untuk Vercel
 - Konfigurasi lokal ada di `.env`. File ini diabaikan Git; jangan pernah meng-commit kredensial database.
 - Akses setiap halaman dibatasi dengan autentikasi, peran, dan izin.
 - Ganti kredensial bawaan seeder sebelum aplikasi digunakan di luar pengembangan lokal.
+- Halaman `/register` terbuka untuk umum dan selalu membuat akun dengan peran **Anggota** beserta wallet
+  simpanan, pinjaman, dan operasional. Peran lain diberikan Admin lewat menu Pengguna.
+- Lupa kata sandi mengirim tautan reset ke email pengguna. Dengan `MAIL_MAILER=log` email hanya ditulis ke
+  `storage/logs`; isi pengaturan SMTP (`MAIL_*`) agar email benar-benar terkirim di produksi.
+- Anggota tidak bisa menghapus akunnya sendiri jika sudah punya riwayat simpanan, pinjaman, pencairan, atau
+  transaksi wallet, dan Admin tidak bisa menghapus akunnya sendiri.

@@ -56,16 +56,7 @@ class UserSeeder extends Seeder
             );
             $anggota->assignRole('Anggota');
 
-            // Create Wallets for each member
-            if (!$anggota->hasWallet('simpanan')) {
-                $anggota->createWallet(['name' => 'simpanan', 'slug' => 'simpanan']);
-            }
-            if (!$anggota->hasWallet('pinjaman')) {
-                $anggota->createWallet(['name' => 'pinjaman', 'slug' => 'pinjaman']);
-            }
-            if (!$anggota->hasWallet('operasional')) {
-                $anggota->createWallet(['name' => 'operasional', 'slug' => 'operasional']);
-            }
+            $anggota->ensureMemberWallets();
         }
 
         // Create Koperasi User

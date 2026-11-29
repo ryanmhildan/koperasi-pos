@@ -3,6 +3,7 @@
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
@@ -10,8 +11,10 @@ use Livewire\Volt\Component;
 
 new #[Layout('layouts.guest')] class extends Component
 {
-    public string $name = '';
+    public string $nrp = '';
+    public string $full_name = '';
     public string $email = '';
+    public string $phone = '';
     public string $password = '';
     public string $password_confirmation = '';
 
@@ -21,14 +24,32 @@ new #[Layout('layouts.guest')] class extends Component
     public function register(): void
     {
         $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'nrp' => ['required', 'string', 'max:50', 'unique:users,nrp', 'unique:users,username'],
+            'full_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        // Self-registration always creates an Anggota; other roles are assigned by an Admin.
+        $user = DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'nrp' => $validated['nrp'],
+                'username' => $validated['nrp'],
+                'full_name' => $validated['full_name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?: null,
+                'password' => Hash::make($validated['password']),
+                'join_date' => today(),
+                'is_active' => true,
+            ]);
+            $user->assignRole('Anggota');
+            $user->ensureMemberWallets();
 
-        event(new Registered($user = User::create($validated)));
+            return $user;
+        });
+
+        event(new Registered($user));
 
         Auth::login($user);
 
@@ -38,18 +59,29 @@ new #[Layout('layouts.guest')] class extends Component
 
 <div>
     <form wire:submit="register">
-        <!-- Name -->
         <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" name="name" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            <x-input-label for="nrp" value="NRP" />
+            <x-text-input wire:model="nrp" id="nrp" class="block mt-1 w-full" type="text" name="nrp" required autofocus autocomplete="username" />
+            <x-input-error :messages="$errors->get('nrp')" class="mt-2" />
+        </div>
+
+        <div class="mt-4">
+            <x-input-label for="full_name" value="Nama Lengkap" />
+            <x-text-input wire:model="full_name" id="full_name" class="block mt-1 w-full" type="text" name="full_name" required autocomplete="name" />
+            <x-input-error :messages="$errors->get('full_name')" class="mt-2" />
         </div>
 
         <!-- Email Address -->
         <div class="mt-4">
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autocomplete="username" />
+            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autocomplete="email" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        </div>
+
+        <div class="mt-4">
+            <x-input-label for="phone" value="No. HP" />
+            <x-text-input wire:model="phone" id="phone" class="block mt-1 w-full" type="tel" name="phone" autocomplete="tel" />
+            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
         </div>
 
         <!-- Password -->
