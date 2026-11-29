@@ -142,7 +142,8 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 12 test lulus, 14 gagal. Yang gagal adalah test autentikasi dan profil bawaan
+Status saat ini: 16 test lulus, 14 gagal. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya, dan hanya berjalan di PostgreSQL. Yang gagal adalah test autentikasi dan profil bawaan
 Breeze, yang belum disesuaikan dengan login NRP dan skema tabel `users` milik aplikasi ini.
 
 Build aset frontend untuk produksi:

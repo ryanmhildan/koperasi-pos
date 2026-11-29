@@ -1,0 +1,151 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\PosKasir;
+use App\Models\CashDrawer;
+use App\Models\Location;
+use App\Models\Product;
+use App\Models\SalesTransaction;
+use App\Models\Stock;
+use App\Models\StockMovement;
+use App\Models\User;
+use Livewire\Livewire;
+use Livewire\Features\SupportTesting\Testable;
+use Tests\TestCase;
+
+/**
+ * Checkout must be all-or-nothing: a sale either saves its transaction, stock change,
+ * drawer total and wallet withdrawal together, or saves none of them.
+ *
+ * Each test rebuilds the database with migrate:fresh instead of using RefreshDatabase:
+ * RefreshDatabase wraps each test in an outer transaction, which would hide whether checkout
+ * commits or rolls back, and Bavix Wallet only applies balance changes when the outermost
+ * transaction commits. DatabaseMigrations is not used either, because it rolls back every
+ * migration after each test and several down() methods in this project fail on real data.
+ *
+ * WARNING: this wipes the database configured for the test run. See README > Pengujian.
+ */
+class PosCheckoutTest extends TestCase
+{
+    private Product $product;
+    private Location $location;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (config('database.default') !== 'pgsql') {
+            $this->markTestSkipped('Migrations require PostgreSQL.');
+        }
+
+        $this->artisan('migrate:fresh', ['--seed' => true]);
+
+        $this->product = Product::firstOrFail();
+        $this->location = Location::firstOrFail();
+    }
+
+    private function openShift(int $stock): Testable
+    {
+        Stock::updateOrCreate(
+            ['product_id' => $this->product->product_id, 'location_id' => $this->location->location_id],
+            ['current_stock' => $stock, 'last_updated' => now()]
+        );
+
+        return Livewire::actingAs(User::where('nrp', '002')->firstOrFail())
+            ->test(PosKasir::class)
+            ->set('location_id', $this->location->location_id)
+            ->set('opening_balance', 100000)
+            ->call('openShift');
+    }
+
+    private function currentStock(): int
+    {
+        return (int) Stock::where('product_id', $this->product->product_id)
+            ->where('location_id', $this->location->location_id)
+            ->value('current_stock');
+    }
+
+    private function drawerSales(): float
+    {
+        return (float) CashDrawer::where('status', 'open')->value('total_sales');
+    }
+
+    public function test_cash_sale_saves_transaction_stock_and_drawer_total(): void
+    {
+        $pos = $this->openShift(stock: 5);
+
+        $pos->call('addToCart', $this->product->product_id, 1000)
+            ->call('addToCart', $this->product->product_id, 1000)
+            ->call('confirmTransaction', 'cash')
+            ->call('processTransaction')
+            ->assertSee('Transaksi berhasil');
+
+        $this->assertSame(1, SalesTransaction::count());
+        $this->assertSame(3, $this->currentStock());
+        $this->assertEquals(2000, $this->drawerSales());
+    }
+
+    public function test_sale_exceeding_stock_is_rejected_without_saving(): void
+    {
+        $pos = $this->openShift(stock: 1);
+
+        // Simulates stock sold elsewhere after the item was added to this cart.
+        $pos->call('addToCart', $this->product->product_id, 1000)
+            ->set("cart.{$this->product->product_id}.quantity", 3)
+            ->call('confirmTransaction', 'cash')
+            ->call('processTransaction')
+            ->assertSee('tidak mencukupi');
+
+        $this->assertSame(0, SalesTransaction::count());
+        $this->assertSame(1, $this->currentStock());
+    }
+
+    public function test_failure_midway_rolls_back_everything(): void
+    {
+        $pos = $this->openShift(stock: 5);
+
+        // Fails after the sales transaction and stock decrement were already written.
+        StockMovement::creating(fn () => throw new \RuntimeException('simulated failure'));
+
+        $pos->call('addToCart', $this->product->product_id, 1000)
+            ->call('confirmTransaction', 'cash')
+            ->call('processTransaction')
+            ->assertSee('tidak ada data yang tersimpan');
+
+        $this->assertSame(0, SalesTransaction::count());
+        $this->assertSame(0, StockMovement::count());
+        $this->assertSame(5, $this->currentStock());
+        $this->assertEquals(0, $this->drawerSales());
+    }
+
+    public function test_wallet_sale_withdraws_balance_and_rejects_when_insufficient(): void
+    {
+        $member = User::where('nrp', '101')->firstOrFail();
+        $wallet = $member->getWallet('simpanan')
+            ?? $member->createWallet(['name' => 'Simpanan', 'slug' => 'simpanan']);
+        $wallet->deposit(1500);
+        $startBalance = (int) $wallet->fresh()->balance;
+
+        $pos = $this->openShift(stock: 5);
+
+        $pos->call('selectCustomer', $member->user_id)
+            ->call('addToCart', $this->product->product_id, 1000)
+            ->call('confirmTransaction', 'wallet')
+            ->call('processTransaction')
+            ->assertSee('Transaksi berhasil');
+
+        $this->assertSame($startBalance - 1000, (int) $member->getWallet('simpanan')->fresh()->balance);
+        $this->assertSame(4, $this->currentStock());
+
+        $pos->call('selectCustomer', $member->user_id)
+            ->call('addToCart', $this->product->product_id, $startBalance)
+            ->call('confirmTransaction', 'wallet')
+            ->call('processTransaction')
+            ->assertSee('Saldo simpanan');
+
+        $this->assertSame(1, SalesTransaction::count());
+        $this->assertSame(4, $this->currentStock());
+        $this->assertSame($startBalance - 1000, (int) $member->getWallet('simpanan')->fresh()->balance);
+    }
+}
