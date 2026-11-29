@@ -220,9 +220,14 @@ class PosKasir extends Component
         return true;
     }
 
-    public function addToCart($productId, $price = null)
+    public function addToCart($productId)
     {
-        $product = Product::find($productId);
+        $product = Product::where('is_active', true)->find($productId);
+        if (!$product) {
+            session()->flash('error', 'Produk tidak ditemukan atau tidak aktif.');
+            return;
+        }
+
         $currentQuantityInCart = $this->cart[$productId]['quantity'] ?? 0;
 
         if (!$this->checkStock($productId, $currentQuantityInCart + 1)) {
@@ -232,12 +237,11 @@ class PosKasir extends Component
         if (isset($this->cart[$productId])) {
             $this->cart[$productId]['quantity']++;
         } else {
-            // If price is not passed, fetch it as a fallback for safety.
-            $finalPrice = $price ?? $this->getSellingPriceForProduct($product->product_id, $product->selling_price);
+            // Display only: processTransaction() re-reads the price from the database.
             $this->cart[$productId] = [
-                'product_id' => $productId,
+                'product_id' => $product->product_id,
                 'name' => $product->product_name,
-                'price' => $finalPrice,
+                'price' => $this->getSellingPriceForProduct($product->product_id, $product->selling_price),
                 'quantity' => 1,
             ];
         }
@@ -312,33 +316,54 @@ class PosKasir extends Component
             return;
         }
 
+        if (!in_array($this->transactionType, ['cash', 'wallet'], true)) {
+            session()->flash('error', 'Metode pembayaran tidak valid.');
+            return;
+        }
+
         if ($this->transactionType === 'wallet' && !$this->selected_customer) {
             session()->flash('error', 'Pilih pelanggan untuk transaksi wallet.');
             return;
         }
 
-        // Recompute from the cart so the stored total always matches the line items.
-        $this->calculateTotal();
-
         try {
             $transaction = DB::transaction(function () {
                 $locationId = $this->cashDrawer->location_id;
 
-                // Lock every stock row first so two cashiers cannot sell the same last unit.
-                // Sorted by product_id so concurrent transactions lock in the same order (no deadlock).
-                $items = collect($this->cart)->sortBy('product_id');
+                // $this->cart lives in the browser and can be edited there, so only the
+                // product id and quantity are taken from it. Name and price come from the database.
+                // Sorted by product_id so concurrent checkouts lock stock rows in the same order (no deadlock).
+                $items = [];
                 $stocks = [];
-                foreach ($items as $item) {
-                    $stock = Stock::where('product_id', $item['product_id'])
+                foreach (collect($this->cart)->sortBy('product_id') as $cartItem) {
+                    $quantity = filter_var($cartItem['quantity'] ?? null, FILTER_VALIDATE_INT);
+                    if ($quantity === false || $quantity < 1) {
+                        throw new PosTransactionException('Jumlah barang di keranjang tidak valid.');
+                    }
+
+                    $product = Product::where('is_active', true)->find($cartItem['product_id'] ?? null);
+                    if (!$product) {
+                        throw new PosTransactionException('Ada produk di keranjang yang tidak ditemukan atau tidak aktif.');
+                    }
+
+                    // Lock the stock row so two cashiers cannot sell the same last unit.
+                    $stock = Stock::where('product_id', $product->product_id)
                                   ->where('location_id', $locationId)
                                   ->lockForUpdate()
                                   ->first();
-
-                    if (!$stock || $stock->current_stock < $item['quantity']) {
-                        throw new PosTransactionException("Stok {$item['name']} tidak mencukupi.");
+                    if (!$stock || $stock->current_stock < $quantity) {
+                        throw new PosTransactionException("Stok {$product->product_name} tidak mencukupi.");
                     }
-                    $stocks[$item['product_id']] = $stock;
+
+                    $stocks[$product->product_id] = $stock;
+                    $items[] = [
+                        'product_id' => $product->product_id,
+                        'quantity' => $quantity,
+                        'price' => $this->getSellingPriceForProduct($product->product_id, $product->selling_price),
+                    ];
                 }
+
+                $this->total = collect($items)->sum(fn ($item) => $item['price'] * $item['quantity']);
 
                 $simpananWallet = null;
                 if ($this->transactionType === 'wallet') {

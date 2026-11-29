@@ -7,6 +7,8 @@ use App\Models\CashDrawer;
 use App\Models\Location;
 use App\Models\Product;
 use App\Models\SalesTransaction;
+use App\Models\SalesTransactionDetail;
+use App\Models\SellingPrice;
 use App\Models\Stock;
 use App\Models\StockMovement;
 use App\Models\User;
@@ -45,8 +47,17 @@ class PosCheckoutTest extends TestCase
         $this->location = Location::firstOrFail();
     }
 
+    private function setPrice(float $price): void
+    {
+        SellingPrice::updateOrCreate(
+            ['product_id' => $this->product->product_id, 'location_id' => $this->location->location_id],
+            ['selling_price' => $price, 'average_price' => 0, 'discount' => 0]
+        );
+    }
+
     private function openShift(int $stock): Testable
     {
+        $this->setPrice(1000);
         Stock::updateOrCreate(
             ['product_id' => $this->product->product_id, 'location_id' => $this->location->location_id],
             ['current_stock' => $stock, 'last_updated' => now()]
@@ -75,8 +86,8 @@ class PosCheckoutTest extends TestCase
     {
         $pos = $this->openShift(stock: 5);
 
-        $pos->call('addToCart', $this->product->product_id, 1000)
-            ->call('addToCart', $this->product->product_id, 1000)
+        $pos->call('addToCart', $this->product->product_id)
+            ->call('addToCart', $this->product->product_id)
             ->call('confirmTransaction', 'cash')
             ->call('processTransaction')
             ->assertSee('Transaksi berhasil');
@@ -91,7 +102,7 @@ class PosCheckoutTest extends TestCase
         $pos = $this->openShift(stock: 1);
 
         // Simulates stock sold elsewhere after the item was added to this cart.
-        $pos->call('addToCart', $this->product->product_id, 1000)
+        $pos->call('addToCart', $this->product->product_id)
             ->set("cart.{$this->product->product_id}.quantity", 3)
             ->call('confirmTransaction', 'cash')
             ->call('processTransaction')
@@ -108,7 +119,7 @@ class PosCheckoutTest extends TestCase
         // Fails after the sales transaction and stock decrement were already written.
         StockMovement::creating(fn () => throw new \RuntimeException('simulated failure'));
 
-        $pos->call('addToCart', $this->product->product_id, 1000)
+        $pos->call('addToCart', $this->product->product_id)
             ->call('confirmTransaction', 'cash')
             ->call('processTransaction')
             ->assertSee('tidak ada data yang tersimpan');
@@ -130,7 +141,7 @@ class PosCheckoutTest extends TestCase
         $pos = $this->openShift(stock: 5);
 
         $pos->call('selectCustomer', $member->user_id)
-            ->call('addToCart', $this->product->product_id, 1000)
+            ->call('addToCart', $this->product->product_id)
             ->call('confirmTransaction', 'wallet')
             ->call('processTransaction')
             ->assertSee('Transaksi berhasil');
@@ -138,8 +149,9 @@ class PosCheckoutTest extends TestCase
         $this->assertSame($startBalance - 1000, (int) $member->getWallet('simpanan')->fresh()->balance);
         $this->assertSame(4, $this->currentStock());
 
+        $this->setPrice($startBalance);
         $pos->call('selectCustomer', $member->user_id)
-            ->call('addToCart', $this->product->product_id, $startBalance)
+            ->call('addToCart', $this->product->product_id)
             ->call('confirmTransaction', 'wallet')
             ->call('processTransaction')
             ->assertSee('Saldo simpanan');
@@ -147,5 +159,43 @@ class PosCheckoutTest extends TestCase
         $this->assertSame(1, SalesTransaction::count());
         $this->assertSame(4, $this->currentStock());
         $this->assertSame($startBalance - 1000, (int) $member->getWallet('simpanan')->fresh()->balance);
+    }
+
+    public function test_price_edited_in_browser_is_ignored(): void
+    {
+        $pos = $this->openShift(stock: 5);
+
+        // The cart is a public Livewire property, so the browser can rewrite its price.
+        $pos->call('addToCart', $this->product->product_id)
+            ->set("cart.{$this->product->product_id}.price", 1)
+            ->set('total', 1)
+            ->call('confirmTransaction', 'cash')
+            ->call('processTransaction')
+            ->assertSee('Transaksi berhasil');
+
+        $this->assertEquals(1000, SalesTransaction::value('total_amount'));
+        $this->assertEquals(1000, SalesTransactionDetail::value('selling_price'));
+        $this->assertEquals(1000, $this->drawerSales());
+    }
+
+    public function test_invalid_quantity_or_payment_method_is_rejected(): void
+    {
+        $pos = $this->openShift(stock: 5);
+        $pos->call('addToCart', $this->product->product_id);
+
+        foreach ([-2, 0, 1.5, 'abc'] as $quantity) {
+            $pos->set("cart.{$this->product->product_id}.quantity", $quantity)
+                ->call('confirmTransaction', 'cash')
+                ->call('processTransaction')
+                ->assertSee('Jumlah barang di keranjang tidak valid');
+        }
+
+        $pos->set("cart.{$this->product->product_id}.quantity", 1)
+            ->call('confirmTransaction', 'free')
+            ->call('processTransaction')
+            ->assertSee('Metode pembayaran tidak valid');
+
+        $this->assertSame(0, SalesTransaction::count());
+        $this->assertSame(5, $this->currentStock());
     }
 }

@@ -154,7 +154,7 @@
                 </div>
                 <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 max-h-[75vh] overflow-y-auto p-2 bg-gray-50 rounded-lg" tabindex="0">
                     @forelse ($products as $product)
-                <div wire:key="product-{{ $product['product_id'] }}" wire:click="addToCart({{ $product['product_id'] }}, {{ (float)$product['location_selling_price'] }})" data-product-id="{{ $product['product_id'] }}" data-product-price="{{ $product['location_selling_price'] }}" class="product-item cursor-pointer border rounded-lg p-3 bg-white hover:shadow-lg transition-shadow duration-200 flex flex-col justify-between aspect-square">
+                <div wire:key="product-{{ $product['product_id'] }}" wire:click="addToCart({{ $product['product_id'] }})" data-product-id="{{ $product['product_id'] }}" data-product-price="{{ $product['location_selling_price'] }}" class="product-item cursor-pointer border rounded-lg p-3 bg-white hover:shadow-lg transition-shadow duration-200 flex flex-col justify-between aspect-square">
                             <div>
                                 <p class="font-bold text-sm">{{ $product['product_name'] }}</p>
                                 <p class="text-xs text-gray-500">{{ $product['category_name'] ?? '' }}</p>
@@ -417,8 +417,7 @@
                             event.preventDefault();
                             event.stopImmediatePropagation();
                             const productId = productItems[selectedIndex].dataset.productId;
-                            const price = productItems[selectedIndex].dataset.productPrice;
-                            @this.call('addToCart', productId, price);
+                            @this.call('addToCart', productId);
                         }
                         break;
                 }
