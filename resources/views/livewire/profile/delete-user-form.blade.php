@@ -50,7 +50,7 @@ new class extends Component
         </h2>
 
         <p class="mt-1 text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
+            {{ __('Only accounts without any history can be deleted. Admin accounts and accounts with savings, loans, cash-outs or wallet transactions must be handled by the koperasi staff.') }}
         </p>
     </header>
 
@@ -67,7 +67,7 @@ new class extends Component
             </h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                {{ __('Your account will be permanently deleted. Please enter your password to confirm.') }}
             </p>
 
             <div class="mt-6">

@@ -18,6 +18,12 @@ new #[Layout('layouts.guest')] class extends Component
     public string $password = '';
     public string $password_confirmation = '';
 
+    protected $validationAttributes = [
+        'nrp' => 'NRP',
+        'full_name' => 'nama lengkap',
+        'phone' => 'No. HP',
+    ];
+
     /**
      * Handle an incoming registration request.
      */
