@@ -131,6 +131,16 @@
                                             @endforeach
                                         </tbody>
                                         <tfoot>
+                                            @if ($selectedTransaction->discount > 0)
+                                                <tr>
+                                                    <td colspan="3" class="px-4 py-2 text-right">Subtotal (sebelum diskon)</td>
+                                                    <td class="px-4 py-2 text-right">Rp {{ number_format($selectedTransaction->sub_total, 0, ',', '.') }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="3" class="px-4 py-2 text-right text-green-700">Diskon</td>
+                                                    <td class="px-4 py-2 text-right text-green-700">- Rp {{ number_format($selectedTransaction->discount, 0, ',', '.') }}</td>
+                                                </tr>
+                                            @endif
                                             <tr>
                                                 <td colspan="3" class="px-4 py-2 text-right font-bold">Total Akhir</td>
                                                 <td class="px-4 py-2 text-right font-bold">Rp {{ number_format($selectedTransaction->total_amount, 0, ',', '.') }}</td>

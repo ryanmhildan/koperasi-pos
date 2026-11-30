@@ -43,7 +43,10 @@ return new class() extends Migration
 
     public function down(): void
     {
-        Schema::disableForeignKeyConstraints();
+        // Undo the foreign key up() added; PostgreSQL will not drop a referenced table.
+        Schema::table($this->transactionTable(), function (Blueprint $table) {
+            $table->dropForeign(['wallet_id']);
+        });
         Schema::dropIfExists($this->table());
     }
 

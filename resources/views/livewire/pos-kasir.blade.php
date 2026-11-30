@@ -84,7 +84,12 @@
                         <div wire:key="cart-{{ $id }}" class="flex justify-between items-center mb-3">
                             <div>
                                 <p class="font-semibold">{{ $item['name'] }}</p>
-                                <p class="text-sm text-gray-600">Rp {{ number_format($item['price'], 0, ',', '.') }}</p>
+                                <p class="text-sm text-gray-600">
+                                    @if (($item['discount_pct'] ?? 0) > 0)
+                                        <span class="line-through text-gray-400">Rp {{ number_format($item['base_price'], 0, ',', '.') }}</span>
+                                    @endif
+                                    Rp {{ number_format($item['price'], 0, ',', '.') }}
+                                </p>
                             </div>
                             <div class="flex items-center">
                                 <button wire:click="decreaseQuantity('{{ $id }}')" class="px-2 py-1 border border-gray-300 rounded-l-md bg-gray-50 hover:bg-gray-100">-</button>
@@ -97,6 +102,16 @@
                     @endforelse
                 </div>
                 <div class="border-t pt-4 mt-4">
+                    @php
+                        // Display only; cast because the cart can be edited in the browser.
+                        $cartDiscount = collect($cart)->sum(fn ($i) => max(0, (float) ($i['base_price'] ?? 0) - (float) ($i['price'] ?? 0)) * (int) ($i['quantity'] ?? 0));
+                    @endphp
+                    @if ($cartDiscount > 0)
+                        <div class="flex justify-between text-sm text-green-700 mb-1">
+                            <span>Hemat (diskon)</span>
+                            <span>- Rp {{ number_format($cartDiscount, 0, ',', '.') }}</span>
+                        </div>
+                    @endif
                     <div class="flex justify-between font-bold text-lg">
                         <span>Total</span>
                         <span>Rp {{ number_format($total, 0, ',', '.') }}</span>
@@ -159,7 +174,12 @@
                                 <p class="font-bold text-sm">{{ $product['product_name'] }}</p>
                                 <p class="text-xs text-gray-500">{{ $product['category_name'] ?? '' }}</p>
                             </div>
-                            <p class="text-right font-semibold text-indigo-600 mt-2">Rp {{ number_format($product['location_selling_price'], 0, ',', '.') }}</p>
+                            <div class="text-right mt-2">
+                                @if (($product['discount_pct'] ?? 0) > 0)
+                                    <p class="text-xs text-gray-400"><span class="line-through">Rp {{ number_format($product['base_price'], 0, ',', '.') }}</span> <span class="font-semibold text-green-700">-{{ rtrim(rtrim(number_format($product['discount_pct'], 2, ',', '.'), '0'), ',') }}%</span></p>
+                                @endif
+                                <p class="font-semibold text-indigo-600">Rp {{ number_format($product['location_selling_price'], 0, ',', '.') }}</p>
+                            </div>
                         </div>
                     @empty
                         <p class="col-span-full text-center text-gray-500">Produk tidak ditemukan.</p>

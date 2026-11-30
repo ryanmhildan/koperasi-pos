@@ -18,6 +18,12 @@ class UserFormModal extends Component
         abort_unless(auth()->user()?->canAny(['create users', 'edit users']), 403);
     }
 
+    // Normalise before validation so the unique check matches how the email is stored.
+    public function updatedEmail($value): void
+    {
+        $this->email = mb_strtolower(trim((string) $value));
+    }
+
     public $editMode = false;
     public $userId;
     

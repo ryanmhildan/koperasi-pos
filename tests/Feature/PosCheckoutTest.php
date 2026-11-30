@@ -161,6 +161,32 @@ class PosCheckoutTest extends TestCase
         $this->assertSame($startBalance - 1000, (int) $member->getWallet('simpanan')->fresh()->balance);
     }
 
+    public function test_discount_from_selling_price_is_applied_at_checkout(): void
+    {
+        $pos = $this->openShift(stock: 5);
+        SellingPrice::where('product_id', $this->product->product_id)
+            ->where('location_id', $this->location->location_id)
+            ->update(['discount' => 10]); // 10% off Rp 1.000
+
+        $pos->call('addToCart', $this->product->product_id)
+            ->call('addToCart', $this->product->product_id)
+            ->assertSet('total', 1800)
+            ->assertSee('Hemat (diskon)')
+            // A discount edited in the browser is ignored, like the price.
+            ->set("cart.{$this->product->product_id}.discount_pct", 100)
+            ->call('confirmTransaction', 'cash')
+            ->call('processTransaction')
+            ->assertSee('Transaksi berhasil');
+
+        $transaction = SalesTransaction::firstOrFail();
+        $this->assertEquals(2000, $transaction->sub_total);
+        $this->assertEquals(200, $transaction->discount);
+        $this->assertEquals(1800, $transaction->total_amount);
+        $this->assertEquals(900, SalesTransactionDetail::value('selling_price'));
+        $this->assertEquals(1800, SalesTransactionDetail::value('total_price'));
+        $this->assertEquals(1800, $this->drawerSales());
+    }
+
     public function test_price_edited_in_browser_is_ignored(): void
     {
         $pos = $this->openShift(stock: 5);

@@ -29,6 +29,12 @@ class User extends Authenticatable
         'is_active' => 'boolean',
     ];
 
+    /** Emails are unique regardless of case (see the users_email_lower_unique index). */
+    public function setEmailAttribute(?string $value): void
+    {
+        $this->attributes['email'] = $value === null ? null : mb_strtolower(trim($value));
+    }
+
     /** Wallets every Anggota needs: simpanan (savings), pinjaman (loans), operasional. */
     public function ensureMemberWallets(): void
     {

@@ -181,28 +181,44 @@ class PosKasir extends Component
 
         // Convert the Eloquent collection to a plain array to prevent hydration issues
         $this->products = $products->map(function ($product) {
+            $price = $this->priceFor($product);
+
             return [
                 'product_id' => $product->product_id,
                 'product_name' => $product->product_name,
                 'category_name' => $product->category->name ?? '',
-                'location_selling_price' => $this->getSellingPriceForProduct($product->product_id, $product->selling_price),
+                'location_selling_price' => $price['price'],
+                'base_price' => $price['base'],
+                'discount_pct' => $price['discount_pct'],
                 'barcode' => $product->barcode, // Ensure barcode is included for keyboard navigation
                 'product_code' => $product->product_code, // Ensure product_code is included
             ];
         })->toArray();
     }
 
-    private function getSellingPriceForProduct($productId, $defaultPrice)
+    /**
+     * Price at this drawer's location: the list price, the discount % set on the
+     * Harga Jual page, and the unit price actually charged.
+     *
+     * @return array{base: float, discount_pct: float, price: float}
+     */
+    private function priceFor(Product $product): array
     {
-        if (!$this->cashDrawer) {
-            return $defaultPrice;
-        }
+        $sellingPrice = $this->cashDrawer
+            ? SellingPrice::where('product_id', $product->product_id)
+                ->where('location_id', $this->cashDrawer->location_id)
+                ->first()
+            : null;
 
-        $sellingPrice = SellingPrice::where('product_id', $productId)
-            ->where('location_id', $this->cashDrawer->location_id)
-            ->first();
+        $base = (float) ($sellingPrice->selling_price ?? $product->selling_price ?? 0);
+        // Clamp: the form allows 0-100, but never trust stored data to stay in range.
+        $pct = min(100, max(0, (float) ($sellingPrice->discount ?? 0)));
 
-        return $sellingPrice->selling_price ?? $defaultPrice;
+        return [
+            'base' => $base,
+            'discount_pct' => $pct,
+            'price' => round($base * (100 - $pct) / 100, 2),
+        ];
     }
 
     private function checkStock($productId, $quantity)
@@ -238,10 +254,13 @@ class PosKasir extends Component
             $this->cart[$productId]['quantity']++;
         } else {
             // Display only: processTransaction() re-reads the price from the database.
+            $price = $this->priceFor($product);
             $this->cart[$productId] = [
                 'product_id' => $product->product_id,
                 'name' => $product->product_name,
-                'price' => $this->getSellingPriceForProduct($product->product_id, $product->selling_price),
+                'base_price' => $price['base'],
+                'discount_pct' => $price['discount_pct'],
+                'price' => $price['price'],
                 'quantity' => 1,
             ];
         }
@@ -356,13 +375,18 @@ class PosKasir extends Component
                     }
 
                     $stocks[$product->product_id] = $stock;
+                    $price = $this->priceFor($product);
                     $items[] = [
                         'product_id' => $product->product_id,
                         'quantity' => $quantity,
-                        'price' => $this->getSellingPriceForProduct($product->product_id, $product->selling_price),
+                        'base' => $price['base'],
+                        'price' => $price['price'],
                     ];
                 }
 
+                // sub_total is before discount; the detail rows store the discounted unit price
+                // actually charged, so their total_price adds up to total_amount.
+                $subTotal = collect($items)->sum(fn ($item) => $item['base'] * $item['quantity']);
                 $this->total = collect($items)->sum(fn ($item) => $item['price'] * $item['quantity']);
 
                 $simpananWallet = null;
@@ -380,8 +404,8 @@ class PosKasir extends Component
                     'drawer_id' => $this->cashDrawer->drawer_id,
                     'transaction_date' => today(),
                     'transaction_time' => now()->format('H:i:s'),
-                    'sub_total' => $this->total,
-                    'discount' => 0,
+                    'sub_total' => $subTotal,
+                    'discount' => $subTotal - $this->total,
                     'total_amount' => $this->total,
                     'payment_method' => $this->transactionType,
                     'status' => 'completed',

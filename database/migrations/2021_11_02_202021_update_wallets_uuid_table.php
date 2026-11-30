@@ -42,7 +42,8 @@ return new class() extends Migration
     {
         Schema::table($this->table(), function (Blueprint $table) {
             if (Schema::hasColumn($this->table(), 'uuid')) {
-                $table->dropIndex('wallets_uuid_unique');
+                // ->unique() creates a constraint, which PostgreSQL will not drop as a plain index.
+                $table->dropUnique('wallets_uuid_unique');
                 $table->dropColumn('uuid');
             }
         });
