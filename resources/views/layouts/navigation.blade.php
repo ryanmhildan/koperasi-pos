@@ -16,7 +16,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
-                        <span class="font-bold text-xl text-gray-800">Koperasi POS</span>
+                        <x-application-logo class="h-9 w-auto" />
                     </a>
                 </div>
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build && cp -r public/images public/favicon.ico public/apple-touch-icon.png public/build/",
   "outputDirectory": "public/build",
   "functions": {
     "api/index.php": {
@@ -11,6 +11,10 @@
   "routes": [
     {
       "src": "/build/(.*)",
+      "dest": "/$1"
+    },
+    {
+      "src": "/(images/.*|favicon\\.ico|apple-touch-icon\\.png)",
       "dest": "/$1"
     },
     {
