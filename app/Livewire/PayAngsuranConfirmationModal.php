@@ -19,7 +19,12 @@ class PayAngsuranConfirmationModal extends Component
     {
         $this->pinjaman_id = $pinjaman_id;
         $this->amount = $amount;
-        $this->pinjaman = Pinjaman::find($pinjaman_id);
+        // Only the member's own loan; this can be called with any id from the browser.
+        $this->pinjaman = Pinjaman::where('user_id', auth()->id())->find($pinjaman_id);
+        if (!$this->pinjaman) {
+            $this->closeModal();
+            return;
+        }
         $this->isOpen = true;
     }
 

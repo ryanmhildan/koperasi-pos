@@ -9,6 +9,12 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
+                    @if (session()->has('message'))
+                        <div class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg" role="alert">{{ session('message') }}</div>
+                    @endif
+                    @if (session()->has('error'))
+                        <div class="p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg" role="alert">{{ session('error') }}</div>
+                    @endif
 
                     {{-- Loan Selection --}}
                     <div class="mb-4">
@@ -33,14 +39,18 @@
                                     <p class="mt-1 text-lg font-bold">Rp {{ number_format($pinjaman->remaining_balance, 0, ',', '.') }}</p>
                                 </div>
                                 <div>
-                                    <label class="block font-medium text-sm text-gray-700">Jumlah Angsuran Bulanan</label>
+                                    <label class="block font-medium text-sm text-gray-700">Angsuran Berikutnya</label>
                                     <p class="mt-1 text-lg font-bold">Rp {{ number_format($amount, 0, ',', '.') }}</p>
                                 </div>
                             </div>
                             <div class="mt-4">
-                                <x-primary-button wire:click="payAngsuran">
-                                    Bayar Angsuran
-                                </x-primary-button>
+                                @if ($amount > 0)
+                                    <x-primary-button wire:click="payAngsuran">
+                                        Bayar Angsuran (dari saldo simpanan)
+                                    </x-primary-button>
+                                @else
+                                    <p class="text-sm text-gray-600">Tidak ada angsuran yang perlu dibayar.</p>
+                                @endif
                             </div>
                         </div>
 
@@ -70,7 +80,8 @@
                                                         {{ $installment->status == 'pending' && $installment->due_date < now() ? 'Overdue' : ucfirst($installment->status) }}
                                                     </span>
                                                 </td>
-                                                <td class="px-6 py-4 whitespace-nowrap">{{ $installment->paid_date ? \Carbon\Carbon::parse($installment->paid_date)->isoFormat('D MMM YYYY') : '-' }}</td>
+                                                @php($paidOn = $installment->paid_date ?? $installment->payment_date)
+                                                <td class="px-6 py-4 whitespace-nowrap">{{ $paidOn ? \Carbon\Carbon::parse($paidOn)->isoFormat('D MMM YYYY') : '-' }}</td>
                                             </tr>
                                         @empty
                                             <tr>

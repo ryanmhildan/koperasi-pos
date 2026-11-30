@@ -7,6 +7,7 @@ use Livewire\Attributes\On;
 use App\Models\Pinjaman;
 use App\Models\User;
 use App\Models\Angsuran;
+use Illuminate\Support\Facades\DB;
 
 class ApprovalConfirmationModal extends Component
 {
@@ -38,34 +39,39 @@ class ApprovalConfirmationModal extends Component
 
     public function approve()
     {
-        if (!$this->pinjaman) {
-            // Handle case where pinjaman is not found
-            session()->flash('error', 'Pinjaman tidak ditemukan.');
+        // Status change, disbursement and schedule are saved together or not at all.
+        // The row lock stops a double click from disbursing the loan twice.
+        $error = DB::transaction(function () {
+            $pinjaman = Pinjaman::whereKey($this->pinjamanId)->lockForUpdate()->first();
+            if (!$pinjaman) {
+                return 'Pinjaman tidak ditemukan.';
+            }
+            if ($pinjaman->status !== 'pending') {
+                return 'Pinjaman ini tidak bisa disetujui.';
+            }
+
+            $pinjaman->status = 'active';
+            $pinjaman->loan_date = now();
+            $pinjaman->save();
+
+            $user = $pinjaman->user;
+            $user->ensureMemberWallets();
+            $user->getWallet('simpanan')->deposit((int) round($pinjaman->loan_amount), [
+                'description' => 'Pencairan Pinjaman: ' . $pinjaman->loan_purpose,
+                'reference_id' => $pinjaman->pinjaman_id,
+            ]);
+
+            $this->generateAngsuranSchedule($pinjaman);
+            $pinjaman->recalculateRemainingBalance();
+
+            return null;
+        });
+
+        if ($error) {
+            session()->flash('error', $error);
             $this->closeModal();
             return;
         }
-
-        if ($this->pinjaman->status !== 'pending') {
-            session()->flash('error', 'Pinjaman ini tidak bisa disetujui.');
-            $this->closeModal();
-            return;
-        }
-        
-        $this->pinjaman->status = 'active';
-        $this->pinjaman->loan_date = now();
-        $this->pinjaman->save();
-
-        // Deposit to user's simpanan wallet
-        $user = $this->pinjaman->user;
-        $simpananWallet = $user->getWallet('simpanan');
-        if (!$simpananWallet) {
-            $user->createWallet(['name' => 'simpanan', 'slug' => 'simpanan']);
-            $simpananWallet = $user->getWallet('simpanan');
-        }
-        $simpananWallet->deposit($this->pinjaman->loan_amount, ['description' => 'Pencairan Pinjaman: ' . $this->pinjaman->loan_purpose, 'reference_id' => $this->pinjaman->pinjaman_id]);
-
-        // Generate installment schedule
-        $this->generateAngsuranSchedule($this->pinjaman);
 
         session()->flash('message', 'Pinjaman berhasil disetujui.');
         
@@ -85,13 +91,22 @@ class ApprovalConfirmationModal extends Component
     private function generateAngsuranSchedule($pinjaman)
     {
         Angsuran::where('pinjaman_id', $pinjaman->pinjaman_id)->delete();
-        $monthlyPayment = $this->calculateMonthlyPayment($pinjaman->loan_amount, $pinjaman->interest_rate, $pinjaman->tenor_months);
-        $dueDate = \Carbon\Carbon::parse($pinjaman->loan_date);
-        for ($i = 1; $i <= $pinjaman->tenor_months; $i++) {
-            $dueDate->addMonth();
+        $months = (int) $pinjaman->tenor_months;
+        $monthlyPayment = $this->calculateMonthlyPayment($pinjaman->loan_amount, $pinjaman->interest_rate, $months);
+
+        // Whole rupiah, since wallet balances have no cents. The last installment takes
+        // the rounding difference so the schedule adds up to the rounded total.
+        $total = (int) round($monthlyPayment * $months);
+        $regular = (int) round($monthlyPayment);
+
+        $loanDate = \Carbon\Carbon::parse($pinjaman->loan_date);
+        for ($i = 1; $i <= $months; $i++) {
+            // Counted from the loan date each time, without overflow: a loan on 31 Jan is
+            // due 28/29 Feb, then back to 31 Mar (not stuck on the 28th, not 3 Mar).
+            $dueDate = $loanDate->copy()->addMonthsNoOverflow($i);
             Angsuran::create([
                 'pinjaman_id' => $pinjaman->pinjaman_id,
-                'amount' => $monthlyPayment,
+                'amount' => $i < $months ? $regular : $total - $regular * ($months - 1),
                 'due_date' => $dueDate->format('Y-m-d'),
                 'status' => 'pending',
             ]);

@@ -7,6 +7,7 @@ use Livewire\WithPagination;
 use App\Models\CashOutTransaction;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AdminCashOutManagement extends Component
 {
@@ -15,47 +16,68 @@ class AdminCashOutManagement extends Component
     public $statusFilter = 'pending';
     public $search = '';
 
-    public function approve(CashOutTransaction $transaction)
+    /**
+     * Withdraw from the member's savings and mark the request approved, all or nothing.
+     * The row lock stops a double click from withdrawing twice.
+     */
+    public function approve($cashOutId)
     {
-        if ($transaction->status !== 'pending') {
+        $this->authorize('edit cashout');
+
+        $result = DB::transaction(function () use ($cashOutId) {
+            $transaction = CashOutTransaction::whereKey($cashOutId)->lockForUpdate()->first();
+            if (!$transaction || $transaction->status !== 'pending') {
+                return 'processed';
+            }
+
+            $amount = (int) round($transaction->amount);
+            $simpananWallet = $transaction->user->getWallet('simpanan');
+            if (!$simpananWallet || $simpananWallet->balance < $amount) {
+                $transaction->update(['status' => 'rejected', 'processed_by' => Auth::id(), 'notes' => 'Saldo tidak mencukupi']);
+                return 'insufficient';
+            }
+
+            $simpananWallet->withdraw($amount, [
+                'description' => 'Penarikan tunai disetujui: ' . $transaction->notes,
+                'reference_id' => $transaction->cash_out_id,
+            ]);
+            $transaction->update(['status' => 'approved', 'processed_by' => Auth::id()]);
+
+            return 'approved';
+        });
+
+        if ($result === 'processed') {
             return;
         }
 
-        $user = $transaction->user;
-        $simpananWallet = $user->getWallet('simpanan');
-
-        if ($simpananWallet->balance < $transaction->amount) {
-            $this->reject($transaction, 'Saldo tidak mencukupi');
-            return;
-        }
-
-        $simpananWallet->withdraw($transaction->amount, [
-            'description' => 'Penarikan tunai disetujui: ' . $transaction->notes,
-            'reference_id' => $transaction->cash_out_id,
-        ]);
-
-        $transaction->update([
-            'status' => 'approved',
-            'processed_by' => Auth::id(),
-        ]);
-        
         $this->dispatch('swal:success', [
-            'title' => 'Berhasil!',
-            'text' => 'Permintaan cash out berhasil disetujui.',
+            'title' => $result === 'approved' ? 'Berhasil!' : 'Ditolak',
+            'text' => $result === 'approved'
+                ? 'Permintaan cash out berhasil disetujui.'
+                : 'Saldo simpanan anggota tidak mencukupi, permintaan ditolak.',
         ]);
     }
 
-    public function reject(CashOutTransaction $transaction, $reason = null)
+    public function reject($cashOutId)
     {
-        if ($transaction->status !== 'pending') {
+        $this->authorize('edit cashout');
+
+        $rejected = DB::transaction(function () use ($cashOutId) {
+            $transaction = CashOutTransaction::whereKey($cashOutId)->lockForUpdate()->first();
+            if (!$transaction || $transaction->status !== 'pending') {
+                return false;
+            }
+
+            return $transaction->update([
+                'status' => 'rejected',
+                'processed_by' => Auth::id(),
+                'notes' => 'Ditolak oleh admin',
+            ]);
+        });
+
+        if (!$rejected) {
             return;
         }
-
-        $transaction->update([
-            'status' => 'rejected',
-            'processed_by' => Auth::id(),
-            'notes' => $reason ?? 'Ditolak oleh admin',
-        ]);
 
         $this->dispatch('swal:success', [
             'title' => 'Berhasil!',

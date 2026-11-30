@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use App\Models\SimpananDepositRequest;
 use Illuminate\Support\Facades\Auth;
 use Livewire\WithPagination;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -15,29 +16,31 @@ class MySimpanan extends Component
     public $description;
 
     protected $rules = [
-        'amount' => 'required|numeric|min:10000',
+        'amount' => 'required|integer|min:10000|max:1000000000',
         'description' => 'nullable|string|max:255',
     ];
 
-    public function saveSimpanan()
+    protected $validationAttributes = [
+        'amount' => 'jumlah',
+        'description' => 'catatan',
+    ];
+
+    /**
+     * A member only asks to deposit. The balance changes when an admin approves,
+     * after the money has actually been received (see SimpananManagement).
+     */
+    public function requestDeposit()
     {
         $this->validate();
 
-        $user = Auth::user();
-        
-        $simpananWallet = $user->getWallet('simpanan');
-        if (!$simpananWallet) {
-            $user->createWallet(['name' => 'simpanan', 'slug' => 'simpanan']);
-            $simpananWallet = $user->getWallet('simpanan');
-        }
-
-        $simpananWallet->deposit($this->amount, ['description' => $this->description]);
+        SimpananDepositRequest::create([
+            'user_id' => Auth::id(),
+            'amount' => (int) $this->amount,
+            'notes' => $this->description,
+        ]);
 
         $this->reset(['amount', 'description']);
-        $this->dispatch('swal:success', [
-            'title' => 'Berhasil!',
-            'text' => 'Simpanan baru berhasil ditambahkan.',
-        ]);
+        session()->flash('message', 'Pengajuan setoran terkirim. Saldo bertambah setelah admin menerima uangnya dan menyetujui.');
     }
 
     public function render()
@@ -45,20 +48,13 @@ class MySimpanan extends Component
         $user = Auth::user();
         $simpananWallet = $user->getWallet('simpanan');
 
-        if (!$simpananWallet) {
-            // Return an empty paginator instance to prevent ->links() from crashing
-            $transactions = new LengthAwarePaginator([], 0, 10);
-            return view('livewire.my-simpanan', [
-                'transactions' => $transactions,
-                'wallet' => null,
-            ]);
-        }
-
-        $transactions = $simpananWallet->transactions()->latest()->paginate(10);
-
         return view('livewire.my-simpanan', [
-            'transactions' => $transactions,
+            // Empty paginator when there is no wallet yet, so ->links() still works.
+            'transactions' => $simpananWallet
+                ? $simpananWallet->transactions()->latest()->paginate(10)
+                : new LengthAwarePaginator([], 0, 10),
             'wallet' => $simpananWallet,
+            'requests' => SimpananDepositRequest::where('user_id', $user->user_id)->latest()->limit(10)->get(),
         ]);
     }
 }

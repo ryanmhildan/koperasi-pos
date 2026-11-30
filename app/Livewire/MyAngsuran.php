@@ -9,14 +9,14 @@ use App\Models\Angsuran;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Livewire\WithPagination;
+use Illuminate\Validation\Rule;
+use RuntimeException;
 
 class MyAngsuran extends Component
 {
-    use WithPagination;
-
     public $pinjaman_id;
     public ?Pinjaman $pinjaman = null;
+    // Display only: the amount actually paid is read from the database in confirmPayAngsuran().
     public $amount;
     public $loans;
     public $installments;
@@ -25,27 +25,46 @@ class MyAngsuran extends Component
 
     public function mount()
     {
+        $this->loadLoans();
+        $this->installments = collect();
+    }
+
+    private function loadLoans(): void
+    {
         $this->loans = Pinjaman::where('user_id', Auth::id())
             ->where('status', 'active')
             ->get();
-        $this->installments = collect();
+    }
+
+    /** The member's own active loan, or null. */
+    private function ownLoan($pinjamanId, bool $lock = false): ?Pinjaman
+    {
+        return Pinjaman::where('user_id', Auth::id())
+            ->where('status', 'active')
+            ->when($lock, fn ($q) => $q->lockForUpdate())
+            ->find($pinjamanId);
+    }
+
+    /** Whole rupiah due for an installment (wallet balances have no cents); rounded up so it never underpays. */
+    private static function amountDue(Angsuran $installment): int
+    {
+        return (int) ceil(round((float) $installment->amount + (float) $installment->denda, 2));
     }
 
     public function updatedPinjamanId($pinjaman_id)
     {
-        if ($pinjaman_id) {
-            $this->pinjaman = Pinjaman::find($pinjaman_id);
-            $this->installments = Angsuran::where('pinjaman_id', $pinjaman_id)->latest()->get();
-            if ($this->pinjaman) {
-                // Calculate monthly installment
-                $interest = $this->pinjaman->loan_amount * ($this->pinjaman->interest_rate / 100);
-                $this->amount = ($this->pinjaman->loan_amount + $interest) / $this->pinjaman->tenor_months;
-            }
-        } else {
-            $this->pinjaman = null;
+        $this->pinjaman = $pinjaman_id ? $this->ownLoan($pinjaman_id) : null;
+
+        if (!$this->pinjaman) {
+            $this->pinjaman_id = null;
             $this->installments = collect();
             $this->amount = null;
+            return;
         }
+
+        $this->installments = $this->pinjaman->angsuran()->orderBy('due_date')->get();
+        $next = $this->installments->firstWhere('status', 'pending');
+        $this->amount = $next ? self::amountDue($next) : 0;
     }
 
     public function payAngsuran()
@@ -53,79 +72,75 @@ class MyAngsuran extends Component
         $this->authorize('pay angsuran');
 
         $this->validate([
-            'pinjaman_id' => 'required|exists:pinjaman,pinjaman_id',
-            'amount' => 'required|numeric|min:1',
+            'pinjaman_id' => ['required', Rule::exists('pinjaman', 'pinjaman_id')->where('user_id', Auth::id())->where('status', 'active')],
         ]);
 
+        $this->updatedPinjamanId($this->pinjaman_id);
         $this->dispatch('openPayAngsuranModal', pinjaman_id: $this->pinjaman_id, amount: $this->amount);
     }
 
+    /**
+     * Pay the next pending installment of the member's own loan from their savings.
+     * Everything comes from the database; the loan and installment rows are locked
+     * so a double click cannot pay the same installment twice.
+     */
     public function confirmPayAngsuran()
     {
-        DB::transaction(function () {
-            $user = Auth::user();
-            $loan = Pinjaman::find($this->pinjaman_id);
+        $this->authorize('pay angsuran');
 
-            if ($loan->remaining_balance <= 0) {
-                $this->dispatch('swal:error', [
-                    'title' => 'Gagal!',
-                    'text' => 'Pinjaman ini sudah lunas.',
+        try {
+            $paid = DB::transaction(function () {
+                $user = Auth::user();
+                $loan = $this->ownLoan($this->pinjaman_id, lock: true);
+                if (!$loan) {
+                    throw new RuntimeException('Pinjaman tidak ditemukan atau sudah lunas.');
+                }
+
+                $installment = $loan->angsuran()
+                    ->where('status', 'pending')
+                    ->orderBy('due_date')
+                    ->lockForUpdate()
+                    ->first();
+                if (!$installment) {
+                    throw new RuntimeException('Tidak ada angsuran yang perlu dibayar saat ini.');
+                }
+
+                $amount = self::amountDue($installment);
+                $simpananWallet = $user->getWallet('simpanan');
+                if (!$simpananWallet || $simpananWallet->balance < $amount) {
+                    throw new RuntimeException('Saldo di wallet simpanan tidak mencukupi.');
+                }
+
+                $koperasiUser = User::where('username', 'koperasi')->first();
+                if (!$koperasiUser) {
+                    throw new RuntimeException('Akun koperasi belum disiapkan. Hubungi admin.');
+                }
+                $koperasiWallet = $koperasiUser->getWallet('utama')
+                    ?? $koperasiUser->createWallet(['name' => 'Utama', 'slug' => 'utama']);
+
+                $simpananWallet->transfer($koperasiWallet, $amount, [
+                    'description' => 'Pembayaran Angsuran Pinjaman #' . $loan->pinjaman_id,
+                    'reference_id' => $installment->angsuran_id,
                 ]);
-                return;
-            }
 
-            $simpananWallet = $user->getWallet('simpanan');
-            if (!$simpananWallet) {
-                $simpananWallet = $user->createWallet(['name' => 'Simpanan', 'slug' => 'simpanan']);
-            }
+                $installment->forceFill([
+                    'status' => 'paid',
+                    'paid_date' => now(),
+                    'payment_date' => now(),
+                ])->save();
 
-            if ($simpananWallet->balance < $this->amount) {
-                $this->dispatch('swal:error', [
-                    'title' => 'Gagal!',
-                    'text' => 'Saldo di wallet simpanan tidak mencukupi.',
-                ]);
-                return;
-            }
+                $loan->recalculateRemainingBalance();
 
-            // Find the next due installment
-            $nextInstallment = Angsuran::where('pinjaman_id', $this->pinjaman_id)
-                ->where('status', 'pending')
-                ->orderBy('due_date', 'asc')
-                ->first();
+                return $amount;
+            });
 
-            if (!$nextInstallment) {
-                $this->dispatch('swal:error', [
-                    'title' => 'Gagal!',
-                    'text' => 'Tidak ada angsuran yang perlu dibayar saat ini.',
-                ]);
-                return;
-            }
+            session()->flash('message', 'Pembayaran angsuran Rp ' . number_format($paid, 0, ',', '.') . ' berhasil.');
+        } catch (RuntimeException $e) {
+            session()->flash('error', $e->getMessage());
+        }
 
-            // Transfer to Koperasi Wallet
-            $koperasiUser = User::where('username', 'koperasi')->first();
-            $koperasiWallet = $koperasiUser->getWallet('utama');
-            if (!$koperasiWallet) {
-                $koperasiWallet = $koperasiUser->createWallet(['name' => 'Utama', 'slug' => 'utama']);
-            }
-            
-            $simpananWallet->transfer($koperasiWallet, $this->amount, ['description' => 'Pembayaran Angsuran Pinjaman #' . $loan->pinjaman_id]);
-
-            // Update installment status
-            $nextInstallment->status = 'paid';
-            $nextInstallment->paid_date = now();
-            $nextInstallment->save();
-
-            // Recalculate remaining balance
-            $loan->recalculateRemainingBalance();
-            
-            $this->updatedPinjamanId($this->pinjaman_id); // Refresh installments
-            $this->pinjaman->refresh(); // Refresh pinjaman
-
-            $this->dispatch('swal:success', [
-                'title' => 'Berhasil!',
-                'text' => 'Pembayaran angsuran berhasil.',
-            ]);
-        });
+        $this->loadLoans();
+        $this->updatedPinjamanId($this->pinjaman_id);
     }
 
     public function render()

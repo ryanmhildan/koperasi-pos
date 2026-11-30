@@ -29,7 +29,7 @@ class SimpananFormModal extends Component
     {
         return [
             'user_id' => 'required|exists:users,user_id',
-            'amount' => 'required|numeric|min:1000',
+            'amount' => 'required|integer|min:1000|max:1000000000',
             'description' => 'required|string|max:255',
             'transaction_date' => 'required|date',
         ];

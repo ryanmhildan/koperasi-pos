@@ -18,7 +18,7 @@ class MyCashOut extends Component
     public $current_balance;
 
     protected $rules = [
-        'amount' => 'required|numeric|min:10000',
+        'amount' => 'required|integer|min:10000|max:1000000000',
         'notes' => 'nullable|string|max:255',
     ];
 

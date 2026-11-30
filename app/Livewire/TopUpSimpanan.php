@@ -20,7 +20,7 @@ class TopUpSimpanan extends Component
     protected $listeners = ['transactionProcessed' => '$refresh'];
 
     protected $rules = [
-        'amount' => 'required|numeric|min:1',
+        'amount' => 'required|integer|min:1|max:1000000000',
         'description' => 'nullable|string|max:255',
     ];
 

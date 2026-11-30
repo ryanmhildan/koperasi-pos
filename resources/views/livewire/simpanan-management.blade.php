@@ -21,6 +21,40 @@
                         </div>
                     @endif
 
+                    @if ($pendingRequests->isNotEmpty())
+                        <div class="mb-6 border border-yellow-300 bg-yellow-50 rounded-lg p-4">
+                            <h3 class="font-semibold text-gray-800">Pengajuan Setoran Menunggu ({{ $pendingRequests->count() }})</h3>
+                            <p class="text-sm text-gray-600 mb-3">Setujui hanya setelah uangnya diterima. Saldo anggota bertambah saat disetujui.</p>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-yellow-200 text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Anggota</th>
+                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Diajukan</th>
+                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Catatan</th>
+                                            <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Jumlah</th>
+                                            <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-yellow-100">
+                                        @foreach ($pendingRequests as $request)
+                                            <tr wire:key="pending-deposit-{{ $request->deposit_request_id }}">
+                                                <td class="px-3 py-2">{{ $request->user->full_name }} <span class="text-gray-500">({{ $request->user->nrp }})</span></td>
+                                                <td class="px-3 py-2 whitespace-nowrap">{{ $request->created_at->format('d M Y, H:i') }}</td>
+                                                <td class="px-3 py-2">{{ $request->notes ?? '-' }}</td>
+                                                <td class="px-3 py-2 text-right whitespace-nowrap">Rp {{ number_format($request->amount, 0, ',', '.') }}</td>
+                                                <td class="px-3 py-2 text-right whitespace-nowrap">
+                                                    <x-primary-button wire:click="approveDeposit({{ $request->deposit_request_id }})" wire:confirm="Setujui setoran Rp {{ number_format($request->amount, 0, ',', '.') }} untuk {{ $request->user->full_name }}? Pastikan uangnya sudah diterima." wire:loading.attr="disabled">Setujui</x-primary-button>
+                                                    <x-danger-button wire:click="rejectDeposit({{ $request->deposit_request_id }})" wire:confirm="Tolak pengajuan setoran ini?" wire:loading.attr="disabled">Tolak</x-danger-button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="flex justify-between items-center mb-4">
                         <x-primary-button wire:click="create">
                             Tambah Simpanan

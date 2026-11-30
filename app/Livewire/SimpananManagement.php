@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\SimpananDepositRequest;
 use Bavix\Wallet\Models\Transaction;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -18,6 +19,30 @@ class SimpananManagement extends Component
     public function updatingSearch()
     {
         $this->resetPage();
+    }
+
+    public function approveDeposit($requestId)
+    {
+        $this->authorize('create simpanan');
+
+        try {
+            $request = SimpananDepositRequest::approve((int) $requestId, auth()->user());
+            session()->flash('message', 'Setoran Rp ' . number_format($request->amount, 0, ',', '.') . ' disetujui dan masuk ke saldo simpanan.');
+        } catch (\RuntimeException $e) {
+            session()->flash('error', $e->getMessage());
+        }
+    }
+
+    public function rejectDeposit($requestId)
+    {
+        $this->authorize('create simpanan');
+
+        try {
+            SimpananDepositRequest::reject((int) $requestId, auth()->user());
+            session()->flash('message', 'Pengajuan setoran ditolak.');
+        } catch (\RuntimeException $e) {
+            session()->flash('error', $e->getMessage());
+        }
     }
 
     public function create()
@@ -65,6 +90,7 @@ class SimpananManagement extends Component
 
         return view('livewire.simpanan-management', [
             'transactions' => $transactions,
+            'pendingRequests' => SimpananDepositRequest::with('user')->where('status', 'pending')->oldest()->get(),
         ]);
     }
 }
