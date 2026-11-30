@@ -186,7 +186,7 @@ class PosKasir extends Component
             return [
                 'product_id' => $product->product_id,
                 'product_name' => $product->product_name,
-                'category_name' => $product->category->name ?? '',
+                'category_name' => $product->category->category_name ?? '',
                 'location_selling_price' => $price['price'],
                 'base_price' => $price['base'],
                 'discount_pct' => $price['discount_pct'],

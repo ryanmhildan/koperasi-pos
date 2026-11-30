@@ -1,7 +1,7 @@
 <div>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Manajemen Cash Out') }}
+            {{ __('Pencairan Simpanan') }}
         </h2>
     </x-slot>
 
@@ -16,9 +16,9 @@
                         </div>
                         <div class="w-1/3">
                             <select wire:model.live="statusFilter" class="block w-full mt-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
-                                <option value="pending">Pending</option>
-                                <option value="approved">Approved</option>
-                                <option value="rejected">Rejected</option>
+                                <option value="pending">Menunggu</option>
+                                <option value="approved">Disetujui</option>
+                                <option value="rejected">Ditolak</option>
                             </select>
                         </div>
                     </div>
@@ -27,7 +27,7 @@
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Anggota</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catatan</th>
@@ -54,14 +54,14 @@
                                                     @case('rejected') bg-red-100 text-red-800 @break
                                                 @endswitch
                                             ">
-                                                {{ ucfirst($item->status) }}
+                                                {{ __(ucfirst($item->status)) }}
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $item->processor->full_name ?? '-' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             @if ($item->status == 'pending')
-                                                <x-primary-button wire:click="approve({{ $item->cash_out_id }})">Approve</x-primary-button>
-                                                <x-danger-button wire:click="reject({{ $item->cash_out_id }})">Reject</x-danger-button>
+                                                <x-primary-button wire:click="approve({{ $item->cash_out_id }})" wire:confirm="Setujui pencairan Rp {{ number_format($item->amount, 0, ',', '.') }} untuk {{ $item->user->full_name }}?" wire:loading.attr="disabled">Setujui</x-primary-button>
+                                                <x-danger-button wire:click="reject({{ $item->cash_out_id }})" wire:confirm="Tolak pengajuan pencairan ini?" wire:loading.attr="disabled">Tolak</x-danger-button>
                                             @endif
                                         </td>
                                     </tr>

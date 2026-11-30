@@ -1,7 +1,7 @@
 <div class="max-w-5xl mx-auto pt-18 pb-8">
     <!-- Welcome Header (Centered) -->
     <div class="mb-10 pt-6 text-center">
-        <h1 class="text-4xl font-bold text-gray-800">Hallo, {{ auth()->user()->full_name }}!</h1>
+        <h1 class="text-4xl font-bold text-gray-800">Halo, {{ auth()->user()->full_name }}!</h1>
         <p class="mt-2 text-lg text-gray-500">Selamat datang kembali. @if($role) Anda login sebagai <strong>{{ $role }}</strong>@endif</p>
     </div>
 

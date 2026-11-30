@@ -1,6 +1,6 @@
 <div class="p-6">
     <div class="bg-white shadow-md rounded-lg p-6">
-        <h2 class="text-2xl font-bold mb-4">Pengajuan Cash Out</h2>
+        <h2 class="text-2xl font-bold mb-4">Pengajuan Pencairan</h2>
 
         <!-- Current Balance -->
         <div class="mb-6 p-4 bg-blue-100 border-l-4 border-blue-500 text-blue-700">
@@ -8,7 +8,7 @@
             <p class="text-2xl">Rp {{ number_format($current_balance, 2, ',', '.') }}</p>
         </div>
 
-        <!-- Form to Request Cash Out -->
+        <!-- Cash-out request form -->
         <form wire:submit.prevent="requestCashOut" class="mb-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -23,13 +23,13 @@
                 </div>
                 <div class="flex items-end">
                     <button type="submit" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
-                        Ajukan Cash Out
+                        Ajukan Pencairan
                     </button>
                 </div>
             </div>
         </form>
 
-        <!-- Cash Out History Table -->
+        <!-- Cash-out history -->
         <div class="overflow-x-auto">
             <h3 class="text-lg font-semibold mb-2">Riwayat Pengajuan</h3>
             <table class="min-w-full divide-y divide-gray-200">
@@ -55,7 +55,7 @@
                                         @case('rejected') bg-red-100 text-red-800 @break
                                     @endswitch
                                 ">
-                                    {{ ucfirst($item->status) }}
+                                    {{ __(ucfirst($item->status)) }}
                                 </span>
                             </td>
                         </tr>

@@ -58,7 +58,7 @@
                                                     @if($item->status == 'paid') bg-green-100 text-green-800
                                                     @elseif($item->status == 'pending' && $item->due_date < now()) bg-red-100 text-red-800
                                                     @else bg-yellow-100 text-yellow-800 @endif">
-                                                    {{ $item->status == 'pending' && $item->due_date < now() ? 'Overdue' : ucfirst($item->status) }}
+                                                    {{ $item->status == 'pending' && $item->due_date < now() ? __('Overdue') : __(ucfirst($item->status)) }}
                                                 </span>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

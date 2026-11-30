@@ -77,7 +77,7 @@
                                                         @if($installment->status == 'paid') bg-green-100 text-green-800
                                                         @elseif($installment->status == 'pending' && $installment->due_date < now()) bg-red-100 text-red-800
                                                         @else bg-yellow-100 text-yellow-800 @endif">
-                                                        {{ $installment->status == 'pending' && $installment->due_date < now() ? 'Overdue' : ucfirst($installment->status) }}
+                                                        {{ $installment->status == 'pending' && $installment->due_date < now() ? __('Overdue') : __(ucfirst($installment->status)) }}
                                                     </span>
                                                 </td>
                                                 @php($paidOn = $installment->paid_date ?? $installment->payment_date)

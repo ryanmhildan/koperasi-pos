@@ -37,7 +37,7 @@ angsurannya sendiri.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/pos-kasir.png" alt="Layar kasir dengan keranjang belanja"><br><sub><b>Kasir</b> — keranjang, total, dan pembayaran</sub></td>
+    <td width="50%"><img src="docs/screenshots/pos-kasir.png" alt="Layar kasir dengan keranjang belanja dan diskon"><br><sub><b>Kasir</b> — keranjang, diskon, total, dan pembayaran</sub></td>
     <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Dashboard menu berdasarkan peran"><br><sub><b>Dashboard</b> — menu sesuai peran pengguna</sub></td>
   </tr>
   <tr>
@@ -45,7 +45,7 @@ angsurannya sendiri.
     <td><img src="docs/screenshots/transactions.png" alt="Riwayat transaksi POS"><br><sub><b>Riwayat transaksi</b> — filter tanggal, detail, dan batal</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/simpanan.png" alt="Daftar setoran simpanan anggota"><br><sub><b>Simpanan</b> — setoran pokok, wajib, dan sukarela</sub></td>
+    <td><img src="docs/screenshots/simpanan.png" alt="Pengajuan setoran yang menunggu persetujuan dan riwayat simpanan"><br><sub><b>Simpanan</b> — persetujuan setoran dan riwayatnya</sub></td>
     <td><img src="docs/screenshots/angsuran.png" alt="Daftar pinjaman untuk kelola angsuran"><br><sub><b>Angsuran</b> — pinjaman aktif dan sisa saldonya</sub></td>
   </tr>
   <tr>

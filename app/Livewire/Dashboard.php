@@ -66,7 +66,7 @@ class Dashboard extends Component
         ['label' => 'Simpanan', 'description' => 'Kelola simpanan anggota.', 'route' => 'koperasi.simpanan', 'permission' => 'view simpanan'],
         ['label' => 'Pinjaman', 'description' => 'Kelola pinjaman anggota.', 'route' => 'koperasi.pinjaman', 'permission' => 'view pinjaman'],
         ['label' => 'Angsuran', 'description' => 'Kelola angsuran pinjaman.', 'route' => 'koperasi.angsuran', 'permission' => 'view angsuran'],
-        ['label' => 'Cash Out', 'description' => 'Kelola penarikan tunai.', 'route' => 'koperasi.cashout', 'permission' => 'view cashout'],
+        ['label' => 'Pencairan', 'description' => 'Setujui atau tolak penarikan tunai anggota.', 'route' => 'koperasi.cashout', 'permission' => 'view cashout'],
     ];
 
     // =======================
@@ -74,10 +74,10 @@ class Dashboard extends Component
     // =======================
     $this->anggotaMenu = [
         ['label' => 'Ringkasan Akun', 'description' => 'Lihat ringkasan simpanan dan pinjaman.', 'route' => 'me.summary', 'permission' => 'isAnggota'],
-        ['label' => 'Simpanan Saya', 'description' => 'Lihat dan tambah simpanan.', 'route' => 'me.simpanan', 'permission' => 'isAnggota'],
+        ['label' => 'Simpanan Saya', 'description' => 'Lihat saldo dan ajukan setoran.', 'route' => 'me.simpanan', 'permission' => 'isAnggota'],
         ['label' => 'Pinjaman Saya', 'description' => 'Lihat dan ajukan pinjaman.', 'route' => 'me.pinjaman', 'permission' => 'isAnggota'],
         ['label' => 'Angsuran Saya', 'description' => 'Lihat dan bayar angsuran.', 'route' => 'me.angsuran', 'permission' => 'isAnggota'],
-        ['label' => 'Cash Out Saya', 'description' => 'Lihat dan ajukan penarikan.', 'route' => 'me.cashout', 'permission' => 'isAnggota'],
+        ['label' => 'Pencairan Saya', 'description' => 'Lihat dan ajukan penarikan.', 'route' => 'me.cashout', 'permission' => 'isAnggota'],
 
         ['label' => 'Riwayat Transaksi Wallet', 'description' => 'Lihat semua riwayat transaksi wallet.', 'route' => 'me.wallet-history', 'permission' => 'isAnggota'],
     ];
