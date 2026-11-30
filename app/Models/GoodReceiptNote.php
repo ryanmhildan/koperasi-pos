@@ -12,7 +12,7 @@ class GoodReceiptNote extends Model
     protected $primaryKey = 'grn_id';
     
     protected $fillable = [
-        'location_id', 'receipt_date', 'reference_number'
+        'location_id', 'receipt_date', 'reference_number', 'created_by'
     ];
 
     protected $casts = [
@@ -22,6 +22,11 @@ class GoodReceiptNote extends Model
     public function location()
     {
         return $this->belongsTo(Location::class, 'location_id', 'location_id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'user_id');
     }
 
     public function details()

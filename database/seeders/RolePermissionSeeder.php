@@ -63,7 +63,9 @@ class RolePermissionSeeder extends Seeder
         $kasir->syncPermissions([
             'access pos', 'open cash drawer', 'close cash drawer',
             'create sales', 'view sales', 'view products', 'view stock',
-            'void sales' // Add this permission
+            'void sales',
+            // Kasir may receive goods, but not edit or delete a saved GRN.
+            'view grn', 'create grn',
         ]);
 
         $anggota = Role::firstOrCreate(['name' => 'Anggota']);

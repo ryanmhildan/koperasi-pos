@@ -6,9 +6,11 @@
                 <div class="p-6 text-gray-900">
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="text-2xl font-semibold">Penerimaan Barang (GRN)</h2>
-                        <a href="{{ route('pos.grn.create') }}">
-                            <x-primary-button>Buat GRN Baru</x-primary-button>
-                        </a>
+                        @can('create grn')
+                            <a href="{{ route('pos.grn.create') }}">
+                                <x-primary-button>Buat GRN Baru</x-primary-button>
+                            </a>
+                        @endcan
                     </div>
 
                     <div class="overflow-x-auto">
@@ -19,6 +21,7 @@
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lokasi</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">No. Referensi</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dibuat Oleh</th>
                                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Aksi</th>
                                 </tr>
                             </thead>
@@ -29,13 +32,14 @@
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $grn->receipt_date->format('d M Y') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $grn->location->location_name ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $grn->reference_number }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $grn->creator->full_name ?? '-' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <x-secondary-button wire:click="viewDetails({{ $grn->grn_id }})">Lihat Detail</x-secondary-button>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">Belum ada data GRN.</td>
+                                        <td colspan="6" class="px-6 py-4 text-center text-gray-500">Belum ada data GRN.</td>
                                     </tr>
                                 @endforelse
                             </tbody>

@@ -105,12 +105,16 @@ class GrnCreate extends Component
 
     public function save()
     {
+        // Validate again: save() can be called directly, without going through confirmSave().
+        $this->validate();
+
         DB::transaction(function () {
             // Create GRN Header
             $grn = GoodReceiptNote::create([
                 'location_id' => $this->location_id,
                 'receipt_date' => $this->receipt_date,
                 'reference_number' => $this->reference_number,
+                'created_by' => auth()->id(),
             ]);
 
             foreach ($this->items as $item) {

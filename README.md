@@ -124,7 +124,7 @@ Login memakai **NRP**, bukan email. Seeder membuat akun berikut dengan kata sand
 | Peran | NRP | Catatan |
 |---|---|---|
 | Admin | `001` | Akses semua menu |
-| Kasir | `002` | Menu kasir |
+| Kasir | `002` | Menu kasir dan penerimaan barang (GRN, tanpa ubah/hapus) |
 | Anggota | `101` – `105` | Portal anggota |
 
 Akun ini hanya untuk pengembangan lokal. Ganti kata sandinya sebelum aplikasi dipakai sungguhan.
@@ -142,7 +142,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 35 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 39 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya, dan hanya berjalan di PostgreSQL.
 
 Build aset frontend untuk produksi:
