@@ -41,8 +41,8 @@ class StockManagement extends Component
     {
         $stocks = Stock::with(['product', 'location'])
             ->whereHas('product', function ($query) {
-                $query->where('product_name', 'like', '%' . $this->search . '%')
-                      ->orWhere('product_code', 'like', '%' . $this->search . '%');
+                $query->where('product_name', 'ilike', '%' . $this->search . '%')
+                      ->orWhere('product_code', 'ilike', '%' . $this->search . '%');
             })
             ->paginate(10);
 

@@ -10,6 +10,13 @@ use Livewire\Attributes\On;
 
 class RoleFormModal extends Component
 {
+    // Rendered in the app layout on every page, so check access on every request,
+    // not only when the page that opens this modal is loaded.
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasRole('Admin'), 403);
+    }
+
     public $role_id;
     public $name;
     public $selectedPermissions = [];

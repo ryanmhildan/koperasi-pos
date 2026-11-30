@@ -51,10 +51,10 @@ class PinjamanManagement extends Component
         $pinjaman = Pinjaman::with('user')
             ->where(function ($query) {
                 $query->whereHas('user', function($q) {
-                    $q->where('full_name', 'like', '%'.$this->search.'%')
-                      ->orWhere('nrp', 'like', '%'.$this->search.'%');
+                    $q->where('full_name', 'ilike', '%'.$this->search.'%')
+                      ->orWhere('nrp', 'ilike', '%'.$this->search.'%');
                 })
-                ->orWhere('loan_purpose', 'like', '%'.$this->search.'%');
+                ->orWhere('loan_purpose', 'ilike', '%'.$this->search.'%');
             })
             ->when($this->statusFilter, function ($query) {
                 $query->where('status', $this->statusFilter);

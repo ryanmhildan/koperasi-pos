@@ -17,9 +17,13 @@
                     @endif
 
                     <div class="flex justify-between items-center mb-4">
-                        <x-primary-button wire:click="create" type="button">
-                            Tambah Produk
-                        </x-primary-button>
+                        @can('create products')
+                            <x-primary-button wire:click="create" type="button">
+                                Tambah Produk
+                            </x-primary-button>
+                        @else
+                            <div></div>
+                        @endcan
                         <x-text-input wire:model.live.debounce.300ms="search" type="text" placeholder="Cari produk..." class="w-1/3" />
                     </div>
 
@@ -52,8 +56,12 @@
                                             @endif
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <x-secondary-button wire:click="edit({{ $product->product_id }})">Edit</x-secondary-button>
-                                            <x-danger-button wire:click="confirmProductDeletion({{ $product->product_id }})">Hapus</x-danger-button>
+                                            @can('edit products')
+                                                <x-secondary-button wire:click="edit({{ $product->product_id }})">Edit</x-secondary-button>
+                                            @endcan
+                                            @can('delete products')
+                                                <x-danger-button wire:click="confirmProductDeletion({{ $product->product_id }})">Hapus</x-danger-button>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @empty

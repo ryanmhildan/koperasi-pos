@@ -185,9 +185,9 @@ class ProductManagement extends Component
     {
         $products = Product::with(['category', 'unit'])
             ->where(function($query) {
-                $query->where('product_name', 'like', '%'.$this->search.'%')
-                      ->orWhere('product_code', 'like', '%'.$this->search.'%')
-                      ->orWhere('barcode', 'like', '%'.$this->search.'%');
+                $query->where('product_name', 'ilike', '%'.$this->search.'%')
+                      ->orWhere('product_code', 'ilike', '%'.$this->search.'%')
+                      ->orWhere('barcode', 'ilike', '%'.$this->search.'%');
             })
             ->paginate(10);
 

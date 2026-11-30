@@ -9,6 +9,13 @@ use Livewire\Attributes\On;
 
 class SimpananFormModal extends Component
 {
+    // Rendered in the app layout on every page, so check access on every request,
+    // not only when the page that opens this modal is loaded.
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->can('create simpanan'), 403);
+    }
+
     public $isOpen = false;
     public $user_id;
     public $amount;

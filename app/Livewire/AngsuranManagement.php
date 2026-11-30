@@ -88,9 +88,9 @@ class AngsuranManagement extends Component
 
         if (!empty($this->search)) {
             $query->where(function ($q) {
-                $q->where('status', 'like', '%' . $this->search . '%')
-                  ->orWhere('due_date', 'like', '%' . $this->search . '%')
-                  ->orWhere('amount', 'like', '%' . $this->search . '%');
+                $q->where('status', 'ilike', '%' . $this->search . '%')
+                  ->orWhere('due_date', 'ilike', '%' . $this->search . '%')
+                  ->orWhere('amount', 'ilike', '%' . $this->search . '%');
             });
         }
 

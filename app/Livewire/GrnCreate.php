@@ -58,8 +58,8 @@ class GrnCreate extends Component
 
         $this->searched_products = Product::where('is_active', true)
             ->where(function ($query) {
-                $query->where('product_name', 'like', '%' . $this->product_search . '%')
-                      ->orWhere('product_code', 'like', '%' . $this->product_search . '%');
+                $query->where('product_name', 'ilike', '%' . $this->product_search . '%')
+                      ->orWhere('product_code', 'ilike', '%' . $this->product_search . '%');
             })
             ->limit(5)
             ->get();

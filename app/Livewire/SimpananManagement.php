@@ -54,8 +54,8 @@ class SimpananManagement extends Component
         ->where(function ($query) {
             // Search by user name or NRP
             $query->whereHas('payable', function ($subQuery) {
-                $subQuery->where('full_name', 'like', '%' . $this->search . '%')
-                         ->orWhere('nrp', 'like', '%'.$this->search.'%');
+                $subQuery->where('full_name', 'ilike', '%' . $this->search . '%')
+                         ->orWhere('nrp', 'ilike', '%'.$this->search.'%');
             })
             // Search by transaction meta description
             ->orWhereJsonContains('meta->description', $this->search);

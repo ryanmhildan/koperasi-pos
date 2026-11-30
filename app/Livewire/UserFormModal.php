@@ -11,6 +11,13 @@ use Livewire\Attributes\On;
 
 class UserFormModal extends Component
 {
+    // Rendered in the app layout on every page, so check access on every request,
+    // not only when the page that opens this modal is loaded.
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->canAny(['create users', 'edit users']), 403);
+    }
+
     public $editMode = false;
     public $userId;
     
@@ -82,6 +89,12 @@ class UserFormModal extends Component
 
     public function save()
     {
+        // userId/editMode come from the browser, so check the matching permission and
+        // validate again: save() can be called without going through confirmUserSave().
+        abort_unless(auth()->user()->can($this->userId ? 'edit users' : 'create users'), 403);
+        $this->editMode = (bool) $this->userId;
+        $this->validate($this->rules());
+
         $updateData = [
             'nrp' => $this->nrp,
             'username' => $this->username,

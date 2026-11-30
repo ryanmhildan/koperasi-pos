@@ -8,6 +8,13 @@ use Livewire\Attributes\On;
 
 class DeleteConfirmationModal extends Component
 {
+    // Rendered in the app layout on every page, so check access on every request,
+    // not only when the page that opens this modal is loaded.
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->can('delete pinjaman'), 403);
+    }
+
     public $isOpen = false;
     public $pinjamanId;
     public $pinjaman;

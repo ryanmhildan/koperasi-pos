@@ -22,13 +22,28 @@
     </div>
     
     @livewireScripts
-    <livewire:role-form-modal />
-    <livewire:user-form-modal />
-    <livewire:simpanan-form-modal />
-    <livewire:pinjaman-form-modal />
-    <livewire:approval-confirmation-modal />
-    <livewire:delete-confirmation-modal />
-    <livewire:mark-as-paid-confirmation-modal />
+    {{-- Only for users who may use them; each modal also checks access itself (see boot()). --}}
+    @role('Admin')
+        <livewire:role-form-modal />
+    @endrole
+    @canany(['create users', 'edit users'])
+        <livewire:user-form-modal />
+    @endcanany
+    @can('create simpanan')
+        <livewire:simpanan-form-modal />
+    @endcan
+    @canany(['create pinjaman', 'edit pinjaman'])
+        <livewire:pinjaman-form-modal />
+    @endcanany
+    @can('edit pinjaman')
+        <livewire:approval-confirmation-modal />
+    @endcan
+    @can('delete pinjaman')
+        <livewire:delete-confirmation-modal />
+    @endcan
+    @can('edit angsuran')
+        <livewire:mark-as-paid-confirmation-modal />
+    @endcan
     <script>
         document.addEventListener('livewire:initialized', () => {
             Livewire.on('swal:success', event => {

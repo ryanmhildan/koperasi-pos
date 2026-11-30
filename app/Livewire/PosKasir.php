@@ -72,8 +72,8 @@ class PosKasir extends Component
         }
 
         $this->searched_customers = \App\Models\User::where(function ($query) use ($value) {
-            $query->where('full_name', 'like', '%'.$value.'%')
-                  ->orWhere('nrp', 'like', '%'.$value.'%');
+            $query->where('full_name', 'ilike', '%'.$value.'%')
+                  ->orWhere('nrp', 'ilike', '%'.$value.'%');
         })
         ->limit(5)
         ->get();
@@ -172,9 +172,9 @@ class PosKasir extends Component
                       ->where('current_stock', '>', 0);
             })
             ->when($this->search, function($q) {
-                $q->where('product_name', 'like', '%' . $this->search . '%')
-                  ->orWhere('product_code', 'like', '%' . $this->search . '%')
-                  ->orWhere('barcode', 'like', '%' . $this->search . '%');
+                $q->where('product_name', 'ilike', '%' . $this->search . '%')
+                  ->orWhere('product_code', 'ilike', '%' . $this->search . '%')
+                  ->orWhere('barcode', 'ilike', '%' . $this->search . '%');
             })
             ->limit(20)
             ->get();

@@ -11,6 +11,13 @@ use Livewire\Attributes\On;
 
 class PinjamanFormModal extends Component
 {
+    // Rendered in the app layout on every page, so check access on every request,
+    // not only when the page that opens this modal is loaded.
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->canAny(['create pinjaman', 'edit pinjaman']), 403);
+    }
+
     public $showModal = false;
     public $editMode = false;
     public $pinjamanId;
@@ -70,6 +77,10 @@ class PinjamanFormModal extends Component
     public function save()
     {
         $this->validate();
+
+        // editMode comes from the browser; check the permission for what will actually run.
+        $this->editMode = (bool) $this->pinjamanId;
+        abort_unless(auth()->user()->can($this->editMode ? 'edit pinjaman' : 'create pinjaman'), 403);
 
         if ($this->editMode) {
             $this->update();

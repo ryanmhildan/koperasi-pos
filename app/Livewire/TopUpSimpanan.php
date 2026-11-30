@@ -69,8 +69,8 @@ class TopUpSimpanan extends Component
     public function render()
     {
         $users = User::where(function ($query) {
-                $query->where('full_name', 'like', '%' . $this->search . '%')
-                      ->orWhere('nrp', 'like', '%' . $this->search . '%');
+                $query->where('full_name', 'ilike', '%' . $this->search . '%')
+                      ->orWhere('nrp', 'ilike', '%' . $this->search . '%');
             })
             ->with('wallets')
             ->paginate(10);

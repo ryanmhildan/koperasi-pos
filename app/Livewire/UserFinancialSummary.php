@@ -24,8 +24,8 @@ class UserFinancialSummary extends Component
     {
         $users = User::permission('isAnggota')
             ->where(function ($query) {
-                $query->where('full_name', 'like', '%' . $this->search . '%')
-                    ->orWhere('nrp', 'like', '%' . $this->search . '%');
+                $query->where('full_name', 'ilike', '%' . $this->search . '%')
+                    ->orWhere('nrp', 'ilike', '%' . $this->search . '%');
             })
             ->withSum(['pinjaman' => fn ($query) => $query->where('status', 'active')], 'loan_amount')
             ->with('wallets')

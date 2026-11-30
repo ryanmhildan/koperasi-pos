@@ -129,10 +129,13 @@ class TransactionHistory extends Component
         $transactions = SalesTransaction::with(['cashier', 'customer'])
             ->whereBetween('transaction_date', [$this->startDate, $this->endDate])
             ->when($this->search, function ($query) {
-                $query->where('transaction_number', 'like', '%' . $this->search . '%')
-                    ->orWhereHas('cashier', function ($q) {
-                        $q->where('name', 'like', '%' . $this->search . '%');
-                    });
+                // Grouped so the search cannot bypass the date and user filters.
+                $query->where(function ($q) {
+                    $q->where('transaction_number', 'ilike', '%' . $this->search . '%')
+                        ->orWhereHas('cashier', function ($c) {
+                            $c->where('full_name', 'ilike', '%' . $this->search . '%');
+                        });
+                });
             })
             // Add this new condition
             ->when($this->userId, function ($query) {

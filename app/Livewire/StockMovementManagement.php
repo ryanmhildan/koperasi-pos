@@ -17,10 +17,10 @@ class StockMovementManagement extends Component
         $stockMovements = StockMovement::with(['product', 'location', 'createdBy'])
             ->when($this->search, function ($query) {
                 $query->whereHas('product', function ($q) {
-                    $q->where('product_name', 'like', '%' . $this->search . '%');
+                    $q->where('product_name', 'ilike', '%' . $this->search . '%');
                 })
                 ->orWhereHas('location', function ($q) {
-                    $q->where('location_name', 'like', '%' . $this->search . '%');
+                    $q->where('location_name', 'ilike', '%' . $this->search . '%');
                 });
             })
             ->orderBy('movement_date', 'desc')

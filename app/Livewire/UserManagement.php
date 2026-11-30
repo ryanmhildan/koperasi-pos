@@ -59,9 +59,9 @@ class UserManagement extends Component
 
         $users = User::with('roles')
             ->where(function($query) {
-                $query->where('full_name', 'like', '%'.$this->search.'%')
-                      ->orWhere('nrp', 'like', '%'.$this->search.'%')
-                      ->orWhere('email', 'like', '%'.$this->search.'%');
+                $query->where('full_name', 'ilike', '%'.$this->search.'%')
+                      ->orWhere('nrp', 'ilike', '%'.$this->search.'%')
+                      ->orWhere('email', 'ilike', '%'.$this->search.'%');
             })
             ->paginate(10);
 
