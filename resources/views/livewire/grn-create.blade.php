@@ -30,13 +30,15 @@
                     </div>
 
                     <!-- Product Search -->
-                    <div class="mb-4">
+                    <div class="mb-4 relative">
                         <x-input-label for="product_search" value="Cari & Tambah Produk" />
                         <div class="flex items-center space-x-2 mt-1">
                             <x-text-input id="product_search" type="text" class="block w-full" wire:model.live.debounce.300ms="product_search" placeholder="Ketik nama atau kode produk..." />
-                            <a href="{{ route('pos.products') }}" target="_blank">
-                                <x-secondary-button type="button">+ Buat Produk Baru</x-secondary-button>
-                            </a>
+                            @can('create products')
+                                <a href="{{ route('pos.products') }}" target="_blank">
+                                    <x-secondary-button type="button">+ Buat Produk Baru</x-secondary-button>
+                                </a>
+                            @endcan
                         </div>
                         @if(count($searched_products) > 0)
                             <div class="absolute z-10 w-full bg-white border border-gray-300 rounded-md mt-1 shadow-lg">

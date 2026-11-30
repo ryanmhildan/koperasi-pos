@@ -4,6 +4,12 @@
         <div class="max-w-full mx-auto sm:px-6 lg:px-8"> {{-- Changed max-w-7xl to max-w-full --}}
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
+                    @if (session()->has('message'))
+                        <div class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg" role="alert">
+                            {{ session('message') }}
+                        </div>
+                    @endif
+
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="text-2xl font-semibold">Penerimaan Barang (GRN)</h2>
                         @can('create grn')
