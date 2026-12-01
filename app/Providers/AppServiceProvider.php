@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Livewire\Hooks\FlashMessagesAsToasts;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -14,7 +15,10 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Show every message flashed during a Livewire action as a toast (see the hook for why).
+        // Registered here, not in boot(): Livewire wires up component hooks when it boots,
+        // so a hook added later would never run.
+        Livewire::componentHook(FlashMessagesAsToasts::class);
     }
 
     public function boot(): void

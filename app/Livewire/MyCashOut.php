@@ -36,10 +36,7 @@ class MyCashOut extends Component
         $simpananWallet = $user->getWallet('simpanan');
 
         if (!$simpananWallet || $this->amount > $simpananWallet->balance) {
-            $this->dispatch('swal:error', [
-                'title' => 'Gagal!',
-                'text' => 'Saldo simpanan tidak mencukupi.',
-            ]);
+            $this->dispatch('toast', type: 'error', message: 'Saldo simpanan tidak mencukupi.');
             return;
         }
 
@@ -53,10 +50,7 @@ class MyCashOut extends Component
 
         $this->reset(['amount', 'notes']);
 
-        $this->dispatch('swal:success', [
-            'title' => 'Berhasil!',
-            'text' => 'Pengajuan cash out berhasil dikirim. Mohon tunggu persetujuan dari admin.',
-        ]);
+        $this->dispatch('toast', type: 'success', message: 'Pengajuan pencairan terkirim. Tunggu persetujuan admin.');
         
         $this->mount();
     }

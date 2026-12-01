@@ -10,7 +10,6 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @livewireStyles
 </head>
 <body class="font-sans antialiased bg-gray-100"
@@ -26,7 +25,9 @@
             {{ $slot }}
         </main>
     </div>
-    
+
+    {{-- Before @livewireScripts: it listens for livewire:init. --}}
+    @include('layouts.feedback')
     @livewireScripts
     {{-- Only for users who may use them; each modal also checks access itself (see boot()). --}}
     @role('Admin')
@@ -50,25 +51,6 @@
     @can('edit angsuran')
         <livewire:mark-as-paid-confirmation-modal />
     @endcan
-    <script>
-        document.addEventListener('livewire:initialized', () => {
-            Livewire.on('swal:success', event => {
-                Swal.fire({
-                    title: event.title,
-                    text: event.text,
-                    icon: 'success',
-                });
-            });
-
-            Livewire.on('swal:error', event => {
-                Swal.fire({
-                    title: event.title,
-                    text: event.text,
-                    icon: 'error',
-                });
-            });
-        });
-    </script>
     @stack('scripts')
 </body>
 </html>

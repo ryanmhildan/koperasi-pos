@@ -58,20 +58,14 @@ class AngsuranManagement extends Component
 
             DB::commit();
 
-            $this->dispatch('swal:success', [
-                'title' => 'Pembayaran Berhasil!',
-                'text' => 'Pembayaran angsuran telah berhasil diproses.',
-            ]);
+            $this->dispatch('toast', type: 'success', message: 'Pembayaran angsuran telah berhasil diproses.');
 
             $this->dispatch('angsuranPaid');
 
         } catch (\Exception $e) {
             DB::rollBack();
             
-            $this->dispatch('swal:error', [
-                'title' => 'Pembayaran Gagal',
-                'text' => $e->getMessage(),
-            ]);
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
         }
     }
 

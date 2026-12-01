@@ -47,10 +47,7 @@ class MyPinjaman extends Component
         ]);
 
         $this->reset(['loan_amount', 'tenor_months', 'loan_purpose', 'loan_type']);
-        $this->dispatch('swal:success', [
-            'title' => 'Berhasil!',
-            'text' => 'Pengajuan pinjaman berhasil dikirim. Mohon tunggu persetujuan dari admin.',
-        ]);
+        $this->dispatch('toast', type: 'success', message: 'Pengajuan pinjaman terkirim. Tunggu persetujuan admin.');
     }
 
     public function render()

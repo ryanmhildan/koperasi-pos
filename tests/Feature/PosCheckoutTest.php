@@ -90,7 +90,7 @@ class PosCheckoutTest extends TestCase
             ->call('addToCart', $this->product->product_id)
             ->call('confirmTransaction', 'cash')
             ->call('processTransaction')
-            ->assertSee('Transaksi berhasil');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'Transaksi berhasil'));
 
         $this->assertSame(1, SalesTransaction::count());
         $this->assertSame(3, $this->currentStock());
@@ -106,7 +106,7 @@ class PosCheckoutTest extends TestCase
             ->set("cart.{$this->product->product_id}.quantity", 3)
             ->call('confirmTransaction', 'cash')
             ->call('processTransaction')
-            ->assertSee('tidak mencukupi');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'tidak mencukupi'));
 
         $this->assertSame(0, SalesTransaction::count());
         $this->assertSame(1, $this->currentStock());
@@ -122,7 +122,7 @@ class PosCheckoutTest extends TestCase
         $pos->call('addToCart', $this->product->product_id)
             ->call('confirmTransaction', 'cash')
             ->call('processTransaction')
-            ->assertSee('tidak ada data yang tersimpan');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'tidak ada data yang tersimpan'));
 
         $this->assertSame(0, SalesTransaction::count());
         $this->assertSame(0, StockMovement::count());
@@ -144,7 +144,7 @@ class PosCheckoutTest extends TestCase
             ->call('addToCart', $this->product->product_id)
             ->call('confirmTransaction', 'wallet')
             ->call('processTransaction')
-            ->assertSee('Transaksi berhasil');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'Transaksi berhasil'));
 
         $this->assertSame($startBalance - 1000, (int) $member->getWallet('simpanan')->fresh()->balance);
         $this->assertSame(4, $this->currentStock());
@@ -154,7 +154,7 @@ class PosCheckoutTest extends TestCase
             ->call('addToCart', $this->product->product_id)
             ->call('confirmTransaction', 'wallet')
             ->call('processTransaction')
-            ->assertSee('Saldo simpanan');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'Saldo simpanan pelanggan tidak mencukupi'));
 
         $this->assertSame(1, SalesTransaction::count());
         $this->assertSame(4, $this->currentStock());
@@ -176,7 +176,7 @@ class PosCheckoutTest extends TestCase
             ->set("cart.{$this->product->product_id}.discount_pct", 100)
             ->call('confirmTransaction', 'cash')
             ->call('processTransaction')
-            ->assertSee('Transaksi berhasil');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'Transaksi berhasil'));
 
         $transaction = SalesTransaction::firstOrFail();
         $this->assertEquals(2000, $transaction->sub_total);
@@ -197,7 +197,7 @@ class PosCheckoutTest extends TestCase
             ->set('total', 1)
             ->call('confirmTransaction', 'cash')
             ->call('processTransaction')
-            ->assertSee('Transaksi berhasil');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'Transaksi berhasil'));
 
         $this->assertEquals(1000, SalesTransaction::value('total_amount'));
         $this->assertEquals(1000, SalesTransactionDetail::value('selling_price'));
@@ -213,13 +213,13 @@ class PosCheckoutTest extends TestCase
             $pos->set("cart.{$this->product->product_id}.quantity", $quantity)
                 ->call('confirmTransaction', 'cash')
                 ->call('processTransaction')
-                ->assertSee('Jumlah barang di keranjang tidak valid');
+                ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'Jumlah barang di keranjang tidak valid'));
         }
 
         $pos->set("cart.{$this->product->product_id}.quantity", 1)
             ->call('confirmTransaction', 'free')
             ->call('processTransaction')
-            ->assertSee('Metode pembayaran tidak valid');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'Metode pembayaran tidak valid'));
 
         $this->assertSame(0, SalesTransaction::count());
         $this->assertSame(5, $this->currentStock());

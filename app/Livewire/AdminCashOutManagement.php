@@ -50,12 +50,9 @@ class AdminCashOutManagement extends Component
             return;
         }
 
-        $this->dispatch('swal:success', [
-            'title' => $result === 'approved' ? 'Berhasil!' : 'Ditolak',
-            'text' => $result === 'approved'
-                ? 'Permintaan cash out berhasil disetujui.'
-                : 'Saldo simpanan anggota tidak mencukupi, permintaan ditolak.',
-        ]);
+        $result === 'approved'
+            ? $this->dispatch('toast', type: 'success', message: 'Pencairan disetujui dan saldo simpanan anggota sudah dipotong.')
+            : $this->dispatch('toast', type: 'error', message: 'Saldo simpanan anggota tidak mencukupi, pengajuan ditolak.');
     }
 
     public function reject($cashOutId)
@@ -79,10 +76,7 @@ class AdminCashOutManagement extends Component
             return;
         }
 
-        $this->dispatch('swal:success', [
-            'title' => 'Berhasil!',
-            'text' => 'Permintaan cash out berhasil ditolak.',
-        ]);
+        $this->dispatch('toast', type: 'success', message: 'Pengajuan pencairan ditolak.');
     }
 
     public function render()

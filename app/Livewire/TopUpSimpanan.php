@@ -51,18 +51,12 @@ class TopUpSimpanan extends Component
 
             $simpananWallet->deposit($this->amount, ['description' => $this->description]);
 
-            $this->dispatch('swal:success', [
-                'title' => 'Berhasil!',
-                'text' => 'Transaksi berhasil diproses.',
-            ]);
+            $this->dispatch('toast', type: 'success', message: 'Transaksi berhasil diproses.');
 
             $this->dispatch('transactionProcessed');
             $this->closeModal();
         } catch (\Exception $e) {
-            $this->dispatch('swal:error', [
-                'title' => 'Terjadi Error!',
-                'text' => $e->getMessage(),
-            ]);
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
         }
     }
 

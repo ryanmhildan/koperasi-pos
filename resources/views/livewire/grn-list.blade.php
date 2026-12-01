@@ -4,12 +4,7 @@
         <div class="max-w-full mx-auto sm:px-6 lg:px-8"> {{-- Changed max-w-7xl to max-w-full --}}
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
-                    @if (session()->has('message'))
-                        <div class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg" role="alert">
-                            {{ session('message') }}
-                        </div>
-                    @endif
-
+                    {{-- "GRN berhasil dibuat" arrives as a toast after the redirect (layouts/feedback). --}}
                     <div class="flex justify-end items-center mb-4">
                         @can('create grn')
                             <a href="{{ route('pos.grn.create') }}">

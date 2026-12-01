@@ -183,7 +183,7 @@ class FinanceTest extends TestCase
             ->assertSet('amount', (int) $first->amount)
             ->set('amount', 1) // tampered in the browser
             ->call('confirmPayAngsuran')
-            ->assertSee('berhasil');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'berhasil'));
 
         $this->assertSame('paid', $first->fresh()->status);
         $this->assertNotNull($first->fresh()->paid_date);
@@ -226,7 +226,7 @@ class FinanceTest extends TestCase
             ->assertSet('pinjaman_id', null)
             ->set('pinjaman_id', $loan->pinjaman_id) // and call the payment directly
             ->call('confirmPayAngsuran')
-            ->assertSee('tidak ditemukan');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'tidak ditemukan'));
 
         Livewire::actingAs($this->member)->test(PayAngsuranConfirmationModal::class)
             ->call('openModal', $loan->pinjaman_id, 1)
@@ -246,7 +246,7 @@ class FinanceTest extends TestCase
         Livewire::actingAs($this->member)->test(MyAngsuran::class)
             ->set('pinjaman_id', $loan->pinjaman_id)
             ->call('confirmPayAngsuran')
-            ->assertSee('tidak mencukupi');
+            ->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'tidak mencukupi'));
 
         $this->assertSame(12, $loan->angsuran()->where('status', 'pending')->count());
         $this->assertSame(10, $this->savings($this->member));
@@ -265,7 +265,7 @@ class FinanceTest extends TestCase
         $this->assertEquals(0, (float) $loan->remaining_balance);
         // 0% interest: received 300.000, paid back 3 x 100.000.
         $this->assertSame($before, $this->savings($this->member));
-        $page->call('confirmPayAngsuran')->assertSee('tidak ditemukan atau sudah lunas');
+        $page->call('confirmPayAngsuran')->assertDispatched('toast', fn ($e, $p) => str_contains($p['message'], 'tidak ditemukan atau sudah lunas'));
     }
 
     public function test_admin_mark_as_paid_sets_the_date_the_member_sees_and_only_once(): void
