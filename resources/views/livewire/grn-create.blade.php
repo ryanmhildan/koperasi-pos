@@ -71,10 +71,10 @@
                                             <x-text-input type="number" wire:model.live="items.{{ $productId }}.quantity" class="w-full" />
                                         </td>
                                         <td class="px-4 py-2">
-                                            <x-text-input type="number" wire:model.live="items.{{ $productId }}.price" class="w-full" />
+                                            <x-money-input wire:model.live="items.{{ $productId }}.price" />
                                         </td>
                                         <td class="px-4 py-2">
-                                            Rp {{ number_format($item['quantity'] * $item['price'], 0, ',', '.') }}
+                                            @rupiah($item['quantity'] * $item['price'])
                                         </td>
                                         <td class="px-4 py-2 text-right">
                                             <x-danger-button wire:click="confirmRemoveItem({{ $productId }})">Hapus</x-danger-button>

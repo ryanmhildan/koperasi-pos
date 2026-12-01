@@ -224,4 +224,64 @@ class PosCheckoutTest extends TestCase
         $this->assertSame(0, SalesTransaction::count());
         $this->assertSame(5, $this->currentStock());
     }
+
+    public function test_voiding_a_cash_sale_restores_stock_and_shift_total_once(): void
+    {
+        $pos = $this->openShift(stock: 5);
+        $pos->call('addToCart', $this->product->product_id)
+            ->call('addToCart', $this->product->product_id)
+            ->call('confirmTransaction', 'cash')
+            ->call('processTransaction');
+        $sale = SalesTransaction::firstOrFail();
+        $this->assertSame(3, $this->currentStock());
+
+        $history = Livewire::actingAs(User::where('nrp', '002')->firstOrFail())->test(\App\Livewire\Report\TransactionHistory::class);
+        $history->call('voidTransaction', $sale->transaction_id)
+            ->assertDispatched('toast', type: 'success', message: 'Transaksi dibatalkan. Stok dan saldo pelanggan (jika bayar via wallet) sudah dikembalikan.');
+        $history->call('voidTransaction', $sale->transaction_id) // double click
+            ->assertDispatched('toast', type: 'error', message: 'Transaksi ini sudah dibatalkan sebelumnya.');
+
+        $this->assertSame('voided', $sale->fresh()->status);
+        $this->assertSame(5, $this->currentStock(), 'Stock restored exactly once.');
+        $this->assertEquals(0, $this->drawerSales(), 'Cancelled cash sale no longer counts in the shift.');
+
+        // Closing the shift expects only the opening balance in the drawer.
+        $pos->call('closeShift');
+        $this->assertEquals(100000, \App\Models\CashDrawer::latest('drawer_id')->value('closing_balance'));
+    }
+
+    public function test_voiding_a_wallet_sale_refunds_the_customer_once(): void
+    {
+        $member = User::where('nrp', '101')->firstOrFail();
+        $member->ensureMemberWallets();
+        $member->getWallet('simpanan')->deposit(5000);
+        $start = (int) $member->getWallet('simpanan')->fresh()->balance;
+
+        $pos = $this->openShift(stock: 5);
+        $pos->call('selectCustomer', $member->user_id)
+            ->call('addToCart', $this->product->product_id)
+            ->call('confirmTransaction', 'wallet')
+            ->call('processTransaction');
+        $sale = SalesTransaction::firstOrFail();
+        $this->assertSame($start - 1000, (int) $member->getWallet('simpanan')->fresh()->balance);
+
+        $history = Livewire::actingAs(User::where('nrp', '002')->firstOrFail())->test(\App\Livewire\PosKasirTransactionHistory::class);
+        $history->call('voidTransaction', $sale->transaction_id)->call('voidTransaction', $sale->transaction_id);
+
+        $this->assertSame($start, (int) $member->getWallet('simpanan')->fresh()->balance, 'Refunded exactly once.');
+    }
+
+    public function test_only_users_allowed_to_void_can_cancel_a_sale(): void
+    {
+        $pos = $this->openShift(stock: 5);
+        $pos->call('addToCart', $this->product->product_id)->call('confirmTransaction', 'cash')->call('processTransaction');
+        $sale = SalesTransaction::firstOrFail();
+
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        try {
+            \App\Actions\VoidSale::handle($sale->transaction_id, User::where('nrp', '101')->firstOrFail());
+        } finally {
+            $this->assertSame('completed', $sale->fresh()->status);
+        }
+    }
 }

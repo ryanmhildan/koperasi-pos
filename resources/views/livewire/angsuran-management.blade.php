@@ -44,13 +44,13 @@
                             {{ \Carbon\Carbon::parse($angsuran->due_date)->isoFormat('D MMMM YYYY') }}
                         </td>
                         <td class="px-5 py-5 text-sm bg-white border-b border-gray-200">
-                            Rp {{ number_format($angsuran->amount, 2, ',', '.') }}
+                            @rupiah($angsuran->amount)
                         </td>
                         <td class="px-5 py-5 text-sm bg-white border-b border-gray-200">
-                            Rp {{ number_format($angsuran->denda, 2, ',', '.') }}
+                            @rupiah($angsuran->denda)
                         </td>
                         <td class="px-5 py-5 text-sm font-semibold bg-white border-b border-gray-200">
-                            Rp {{ number_format($angsuran->total_amount, 2, ',', '.') }}
+                            @rupiah($angsuran->total_amount)
                         </td>
                         <td class="px-5 py-5 text-sm bg-white border-b border-gray-200">
                             <span class="relative inline-block px-3 py-1 font-semibold leading-tight text-{{ $angsuran->status_badge_color }}-900">

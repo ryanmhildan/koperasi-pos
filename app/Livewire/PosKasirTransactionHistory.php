@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Actions\VoidSale;
 use Livewire\Component;
 use App\Models\{SalesTransaction, SalesTransactionDetail, Stock, StockMovement};
 use Livewire\WithPagination;
@@ -57,73 +58,18 @@ class PosKasirTransactionHistory extends Component
 
     public function voidTransaction($transactionId)
     {
-        $this->transactionToVoidId = $transactionId;
+        $this->authorize('void sales');
 
-        if (!$this->transactionToVoidId) {
-            session()->flash('error', 'Tidak ada transaksi yang dipilih untuk dibatalkan.');
-            return;
-        }
-
-        DB::beginTransaction();
         try {
-            $transaction = SalesTransaction::with('details', 'customer', 'cashDrawer')->find($this->transactionToVoidId);
-
-            if (!$transaction) {
-                session()->flash('error', 'Transaksi tidak ditemukan.');
-                DB::rollBack();
-                return;
-            }
-
-            if ($transaction->status === 'voided') {
-                session()->flash('error', 'Transaksi ini sudah dibatalkan sebelumnya.');
-                DB::rollBack();
-                return;
-            }
-
-            // Update transaction status
-            $transaction->status = 'voided';
-            $transaction->save();
-
-            // Revert stock
-            foreach ($transaction->details as $detail) {
-                $stock = Stock::where('product_id', $detail->product_id)
-                              ->where('location_id', $transaction->cashDrawer->location_id ?? null)
-                              ->first();
-
-                if ($stock) {
-                    $stock->increment('current_stock', $detail->quantity);
-
-                    StockMovement::create([
-                        'product_id' => $detail->product_id,
-                        'location_id' => $transaction->cashDrawer->location_id ?? null,
-                        'movement_type' => 'in',
-                        'quantity' => $detail->quantity,
-                        'average_price' => $detail->average_price,
-                        'reference_type' => 'void_sales',
-                        'reference_id' => $transaction->transaction_id,
-                        'movement_date' => today(),
-                        'created_by' => auth()->id(),
-                    ]);
-                }
-            }
-
-            // Revert wallet balance if applicable
-            if ($transaction->payment_method === 'wallet' && $transaction->customer) {
-                $simpananWallet = $transaction->customer->getWallet('simpanan');
-                if ($simpananWallet) {
-                    $simpananWallet->deposit($transaction->total_amount, ['description' => 'Pembatalan pembelian di POS', 'reference_id' => $transaction->transaction_id]);
-                }
-            }
-
-            DB::commit();
-            session()->flash('success', 'Transaksi berhasil dibatalkan dan stok/saldo dikembalikan.');
-            $this->reset(['confirmingVoid', 'transactionToVoidId']);
-            $this->dispatch('close-modal', 'confirm-void-transaction-pos-kasir');
-            $this->dispatch('transactionVoided'); // Dispatch event to refresh parent if needed
-        } catch (\Exception $e) {
-            DB::rollBack();
-            session()->flash('error', 'Gagal membatalkan transaksi: ' . $e->getMessage());
+            VoidSale::handle((int) $transactionId, auth()->user());
+            session()->flash('success', 'Transaksi dibatalkan. Stok dan saldo pelanggan (jika bayar via wallet) sudah dikembalikan.');
+        } catch (\RuntimeException $e) {
+            session()->flash('error', $e->getMessage());
         }
+
+        $this->reset(['confirmingVoid', 'transactionToVoidId']);
+        $this->dispatch('close-modal', 'confirm-void-transaction-pos-kasir');
+        $this->dispatch('transactionVoided');
     }
 
     public function cancelVoid()

@@ -27,7 +27,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $stock->product->product_name }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $stock->location->location_name ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap font-bold">{{ $stock->current_stock }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $stock->last_updated ? $stock->last_updated->format('d M Y') : 'N/A' }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $stock->last_updated ? $stock->last_updated->isoFormat('D MMM YYYY') : 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <x-secondary-button wire:click="viewHistory({{ $stock->stock_id }})">Lihat Riwayat</x-secondary-button>
                                         </td>
@@ -72,7 +72,7 @@
                     <tbody class="bg-white divide-y divide-gray-200">
                         @forelse ($stockMovements as $movement)
                             <tr>
-                                <td class="px-4 py-2 whitespace-nowrap">{{ $movement->movement_date->format('d M Y') }}</td>
+                                <td class="px-4 py-2 whitespace-nowrap">{{ $movement->movement_date->isoFormat('D MMM YYYY') }}</td>
                                 <td class="px-4 py-2 whitespace-nowrap">{{ $movement->movement_type }}</td>
                                 <td class="px-4 py-2 whitespace-nowrap text-right font-semibold {{ $movement->quantity > 0 ? 'text-green-600' : 'text-red-600' }}"> {{-- Added text-right and conditional text color --}}
                                     {{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}

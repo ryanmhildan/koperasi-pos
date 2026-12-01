@@ -30,8 +30,8 @@
                         <div class="flex justify-between items-center mb-4">
                             <div>
                                 <div class="text-lg"><strong>Peminjam:</strong> {{ $pinjaman->user->full_name }} ({{$pinjaman->user->nrp}})</div>
-                                <div class="text-md"><strong>Jumlah:</strong> Rp {{ number_format($pinjaman->loan_amount, 0, ',', '.') }}</div>
-                                <div class="text-md"><strong>Sisa:</strong> Rp {{ number_format($pinjaman->remaining_balance, 0, ',', '.') }}</div>
+                                <div class="text-md"><strong>Jumlah:</strong> @rupiah($pinjaman->loan_amount)</div>
+                                <div class="text-md"><strong>Sisa:</strong> @rupiah($pinjaman->remaining_balance)</div>
                             </div>
                             <x-secondary-button href="{{ route('koperasi.angsuran') }}" wire:navigate>
                                 &larr; Kembali ke Daftar Pinjaman
@@ -52,7 +52,7 @@
                                     @forelse ($angsuran as $item)
                                         <tr>
                                             <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($item->due_date)->isoFormat('D MMM YYYY') }}</td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-right">Rp {{ number_format($item->amount, 0, ',', '.') }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-right">@rupiah($item->amount)</td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
                                                     @if($item->status == 'paid') bg-green-100 text-green-800
@@ -102,8 +102,8 @@
                                                 <div class="text-sm font-medium text-gray-900">{{ $loan->user->full_name }}</div>
                                                 <div class="text-sm text-gray-500">ID Pinjaman: #{{ $loan->pinjaman_id }}</div>
                                             </td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-right">Rp {{ number_format($loan->loan_amount, 0, ',', '.') }}</td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-right">Rp {{ number_format($loan->remaining_balance, 0, ',', '.') }}</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-right">@rupiah($loan->loan_amount)</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-right">@rupiah($loan->remaining_balance)</td>
                                             <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($loan->loan_date)->isoFormat('D MMM YYYY') }}</td>
                                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                                 <x-secondary-button href="{{ route('koperasi.angsuran', ['pinjamanId' => $loan->pinjaman_id]) }}" wire:navigate>

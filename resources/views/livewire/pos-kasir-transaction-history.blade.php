@@ -28,17 +28,11 @@
                 @forelse ($transactions as $transaction)
                     <tr class="transaction-row {{ $transaction->status === 'voided' ? 'bg-gray-100 text-gray-500' : '' }}" data-transaction-id="{{ $transaction->transaction_id }}" tabindex="0">
                         
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">{{ $transaction->created_at->format('d M Y, H:i') }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">{{ $transaction->occurred_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm">{{ $transaction->cashier->full_name ?? 'N/A' }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">
-                            @if($transaction->payment_method === 'credit_card')
-                                {{ $transaction->customer->full_name ?? 'N/A' }}
-                            @else
-                                -
-                            @endif
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right">Rp {{ number_format($transaction->total_amount, 0, ',', '.') }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-center">{{ ucfirst(str_replace('_', ' ', $transaction->payment_method)) }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">{{ $transaction->customer->full_name ?? '-' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right">@rupiah($transaction->total_amount)</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-center">{{ $transaction->payment_label }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
                             @if ($transaction->status === 'voided')
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Dibatalkan</span>
@@ -76,12 +70,12 @@
                                     Detail Transaksi: {{ $selectedTransaction->transaction_number }}
                                 </h3>
                                 <div class="mt-4 text-sm text-gray-600">
-                                    <p><strong>Tanggal:</strong> {{ $selectedTransaction->created_at->format('d M Y, H:i') }}</p>
+                                    <p><strong>Tanggal:</strong> {{ $selectedTransaction->occurred_at->isoFormat('D MMMM YYYY, HH:mm') }}</p>
                                     <p><strong>Kasir:</strong> {{ $selectedTransaction->cashier->full_name ?? 'N/A' }}</p>
-                                    @if($selectedTransaction->payment_method === 'credit_card')
-                                    <p><strong>Pelanggan:</strong> {{ $selectedTransaction->customer->full_name ?? 'N/A' }}</p>
+                                    @if ($selectedTransaction->customer)
+                                    <p><strong>Pelanggan:</strong> {{ $selectedTransaction->customer->full_name }}</p>
                                     @endif
-                                    <p><strong>Metode Pembayaran:</strong> {{ ucfirst(str_replace('_', ' ', $selectedTransaction->payment_method)) }}</p>
+                                    <p><strong>Metode Pembayaran:</strong> {{ $selectedTransaction->payment_label }}</p>
                                 </div>
                                 <div class="mt-4 overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200 mt-2">
@@ -98,15 +92,15 @@
                                                 <tr>
                                                     <td class="px-4 py-2 whitespace-nowrap">{{ $detail->product->product_name ?? 'Produk Dihapus' }}</td>
                                                     <td class="px-4 py-2 whitespace-nowrap text-center">{{ $detail->quantity }}</td>
-                                                    <td class="px-4 py-2 whitespace-nowrap text-right">Rp {{ number_format($detail->selling_price, 0, ',', '.') }}</td>
-                                                    <td class="px-4 py-2 whitespace-nowrap text-right">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                                                    <td class="px-4 py-2 whitespace-nowrap text-right">@rupiah($detail->selling_price)</td>
+                                                    <td class="px-4 py-2 whitespace-nowrap text-right">@rupiah($detail->total_price)</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
                                         <tfoot>
                                             <tr>
                                                 <td colspan="3" class="px-4 py-2 text-right font-bold">Total Akhir</td>
-                                                <td class="px-4 py-2 text-right font-bold">Rp {{ number_format($selectedTransaction->total_amount, 0, ',', '.') }}</td>
+                                                <td class="px-4 py-2 text-right font-bold">@rupiah($selectedTransaction->total_amount)</td>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -129,7 +123,7 @@
             {{ __('Batalkan Transaksi') }}
         </x-slot>
         <x-slot name="content">
-            {{ __('Anda yakin ingin membatalkan transaksi ini? Stok akan dikembalikan dan limit kartu kredit (jika ada) akan dipulihkan.') }}
+            Stok barang akan dikembalikan. Jika dibayar dengan wallet, saldo simpanan pelanggan juga dikembalikan. Pembatalan tidak bisa diurungkan.
         </x-slot>
         <x-slot name="footer">
             <x-secondary-button wire:click="cancelVoid" wire:loading.attr="disabled">

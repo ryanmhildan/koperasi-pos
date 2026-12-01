@@ -46,7 +46,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $product->product_name }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $product->category->category_name ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $product->unit->unit_name ?? 'N/A' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">@rupiah($product->selling_price)</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             @if ($product->is_active)
                                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>
@@ -140,7 +140,7 @@
                 </div>
                 <div>
                     <x-input-label for="selling_price" value="Harga Jual (Opsional)" />
-                    <x-text-input wire:model.defer="selling_price" id="selling_price" type="number" step="any" class="mt-1 block w-full" />
+                    <x-money-input wire:model="selling_price" id="selling_price" class="mt-1" />
                     @error('selling_price') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 <div>

@@ -14,7 +14,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <h3 class="text-lg font-medium text-gray-500">Total Simpanan</h3>
-                    <p class="mt-1 text-3xl font-semibold">Rp {{ number_format($total_simpanan, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-3xl font-semibold">@rupiah($total_simpanan)</p>
                 </div>
             </div>
 
@@ -22,7 +22,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <h3 class="text-lg font-medium text-gray-500">Pinjaman Aktif</h3>
-                    <p class="mt-1 text-3xl font-semibold">Rp {{ number_format($total_pinjaman_aktif, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-3xl font-semibold">@rupiah($total_pinjaman_aktif)</p>
                 </div>
             </div>
 
@@ -30,7 +30,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <h3 class="text-lg font-medium text-gray-500">Penjualan Hari Ini</h3>
-                    <p class="mt-1 text-3xl font-semibold">Rp {{ number_format($penjualan_hari_ini, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-3xl font-semibold">@rupiah($penjualan_hari_ini)</p>
                 </div>
             </div>
 

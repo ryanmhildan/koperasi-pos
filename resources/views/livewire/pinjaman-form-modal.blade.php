@@ -26,7 +26,7 @@
                             </div>
                             <div class="mb-4">
                                 <x-input-label for="loan_amount_modal" :value="__('Jumlah Pinjaman')" />
-                                <x-text-input id="loan_amount_modal" wire:model="loan_amount" type="number" step="1000" class="block w-full mt-1" />
+                                <x-money-input id="loan_amount_modal" wire:model="loan_amount" class="mt-1" />
                                 @error('loan_amount') <span class="text-sm text-red-600">{{ $message }}</span>@enderror
                             </div>
                             <div class="mb-4">

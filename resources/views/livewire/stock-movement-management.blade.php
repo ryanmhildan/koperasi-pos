@@ -24,7 +24,7 @@
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @forelse ($stockMovements as $movement)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $movement->movement_date->format('d M Y H:i') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $movement->movement_date->isoFormat('D MMM YYYY, HH:mm') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $movement->product->product_name ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $movement->location->location_name ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">

@@ -24,13 +24,13 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($transactions as $transaction)
                         <tr>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->created_at->format('d M Y, H:i') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->created_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $transaction->type === 'deposit' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                    {{ $transaction->type }}
+                                    {{ __(ucfirst($transaction->type)) }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($transaction->amount, 2, ',', '.') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">@rupiahSigned($transaction->amount)</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->meta['description'] ?? '' }}</td>
                         </tr>
                     @empty

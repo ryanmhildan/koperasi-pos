@@ -13,7 +13,7 @@
                 <p class="mb-4">Anda akan menyetujui pinjaman untuk:</p>
                 <div class="p-4 mb-4 bg-gray-50 rounded-lg border">
                     <p><strong>Nama:</strong> {{ $pinjaman->user->full_name }}</p>
-                    <p><strong>Jumlah:</strong> Rp {{ number_format($pinjaman->loan_amount, 0, ',', '.') }}</p>
+                    <p><strong>Jumlah:</strong> @rupiah($pinjaman->loan_amount)</p>
                     <p><strong>Tujuan:</strong> {{ $pinjaman->loan_purpose }}</p>
                 </div>
                 <p>Tindakan ini akan mengaktifkan pinjaman dan mentransfer dana ke anggota. Apakah Anda yakin?</p>

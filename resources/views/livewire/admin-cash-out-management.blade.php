@@ -44,7 +44,7 @@
                                             <div class="text-sm text-gray-500">{{ $item->user->nrp }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($item->transaction_date)->isoFormat('D MMM YYYY') }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right">Rp {{ number_format($item->amount, 0, ',', '.') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-right">@rupiah($item->amount)</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $item->notes }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
@@ -60,7 +60,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $item->processor->full_name ?? '-' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             @if ($item->status == 'pending')
-                                                <x-primary-button wire:click="approve({{ $item->cash_out_id }})" wire:confirm="Setujui pencairan Rp {{ number_format($item->amount, 0, ',', '.') }} untuk {{ $item->user->full_name }}?" wire:loading.attr="disabled">Setujui</x-primary-button>
+                                                <x-primary-button wire:click="approve({{ $item->cash_out_id }})" wire:confirm="Setujui pencairan @rupiah($item->amount) untuk {{ $item->user->full_name }}?" wire:loading.attr="disabled">Setujui</x-primary-button>
                                                 <x-danger-button wire:click="reject({{ $item->cash_out_id }})" wire:confirm="Tolak pengajuan pencairan ini?" wire:loading.attr="disabled">Tolak</x-danger-button>
                                             @endif
                                         </td>

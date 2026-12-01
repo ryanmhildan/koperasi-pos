@@ -4,7 +4,7 @@
         <!-- Current Balance -->
         <div class="mb-6 p-4 bg-blue-100 border-l-4 border-blue-500 text-blue-700">
             <p class="font-bold">Saldo Simpanan Anda Saat Ini:</p>
-            <p class="text-2xl">Rp {{ number_format($current_balance, 2, ',', '.') }}</p>
+            <p class="text-2xl">@rupiah($current_balance)</p>
         </div>
 
         <!-- Cash-out request form -->
@@ -12,7 +12,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label for="amount" class="block text-sm font-medium text-gray-700">Jumlah</label>
-                    <input wire:model="amount" type="number" id="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <x-money-input wire:model="amount" id="amount" class="mt-1 sm:text-sm" />
                     @error('amount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -43,8 +43,8 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($cashouts as $item)
                         <tr>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($item->transaction_date)->format('d M Y') }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($item->amount, 2, ',', '.') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($item->transaction_date)->isoFormat('D MMM YYYY') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">@rupiah($item->amount)</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $item->notes }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 

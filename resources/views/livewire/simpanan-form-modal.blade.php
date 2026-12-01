@@ -30,7 +30,7 @@
 
                         <div>
                             <x-input-label for="amount_simpanan" :value="__('Jumlah (Rp)')" />
-                            <x-text-input id="amount_simpanan" type="number" step="1000" class="block w-full mt-1" wire:model.defer="amount" placeholder="e.g. 50000" />
+                            <x-money-input id="amount_simpanan" class="mt-1" wire:model="amount" placeholder="Contoh: 50.000" />
                             @error('amount') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
                         </div>
                         

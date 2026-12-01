@@ -18,8 +18,8 @@
                 @if ($activeDrawer)
                     <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4" role="alert">
                         <p class="font-bold">Shift Sedang Aktif</p>
-                        <p>Shift dimulai pada: {{ $activeDrawer->shift_start->format('d M Y, H:i') }}</p>
-                        <p>Saldo Awal: Rp {{ number_format($activeDrawer->opening_balance, 0, ',', '.') }}</p>
+                        <p>Shift dimulai pada: {{ $activeDrawer->shift_start->isoFormat('D MMM YYYY, HH:mm') }}</p>
+                        <p>Saldo Awal: @rupiah($activeDrawer->opening_balance)</p>
                         {{-- TODO: Add close shift functionality --}}
                         <x-danger-button class="mt-4" wire:click="confirmCloseShift">Tutup Shift</x-danger-button>
                     </div>

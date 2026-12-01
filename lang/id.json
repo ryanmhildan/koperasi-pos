@@ -36,6 +36,9 @@
     "Your email address is unverified.": "Alamat email Anda belum diverifikasi.",
     "Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.": "Terima kasih sudah mendaftar! Sebelum mulai, verifikasi alamat email Anda lewat tautan yang baru kami kirim. Jika email belum masuk, kami bisa mengirim ulang.",
 
+    "Deposit": "Setoran",
+    "Withdraw": "Penarikan",
+    "Transfer": "Transfer",
     "Pending": "Menunggu",
     "Approved": "Disetujui",
     "Rejected": "Ditolak",

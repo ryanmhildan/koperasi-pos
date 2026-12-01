@@ -63,7 +63,7 @@
                                                 <span class="text-gray-500">N/A</span>
                                             @endforelse
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $user->join_date->format('d M Y') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $user->join_date->isoFormat('D MMM YYYY') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             @if ($user->is_active)
                                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>

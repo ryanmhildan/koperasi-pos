@@ -3,7 +3,7 @@
         <div class="mb-4">
             <div>
                 <p class="text-sm text-gray-600">Total Saldo Simpanan</p>
-                <p class="text-2xl font-bold text-green-600">Rp {{ number_format($wallet?->balance ?? 0, 2, ',', '.') }}</p>
+                <p class="text-2xl font-bold text-green-600">@rupiah($wallet?->balance ?? 0)</p>
             </div>
         </div>
 
@@ -18,7 +18,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label for="amount" class="block text-sm font-medium text-gray-700">Jumlah (Rp)</label>
-                    <input wire:model="amount" type="number" min="10000" step="1" id="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <x-money-input wire:model="amount" id="amount" class="mt-1 sm:text-sm" placeholder="Minimal 10.000" />
                     @error('amount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -49,8 +49,8 @@
                     <tbody class="bg-white divide-y divide-gray-200">
                         @foreach ($requests as $request)
                             <tr wire:key="deposit-request-{{ $request->deposit_request_id }}">
-                                <td class="px-6 py-4 whitespace-nowrap">{{ $request->created_at->format('d M Y, H:i') }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($request->amount, 0, ',', '.') }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">{{ $request->created_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">@rupiah($request->amount)</td>
                                 <td class="px-6 py-4">{{ $request->notes ?? '-' }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     @if ($request->status === 'pending')
@@ -84,13 +84,13 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($transactions as $transaction)
                         <tr>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->created_at->format('d M Y, H:i') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->created_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $transaction->type === 'deposit' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                    {{ $transaction->type }}
+                                    {{ __(ucfirst($transaction->type)) }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($transaction->amount, 2, ',', '.') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">@rupiahSigned($transaction->amount)</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->meta['description'] ?? '' }}</td>
                         </tr>
                     @empty

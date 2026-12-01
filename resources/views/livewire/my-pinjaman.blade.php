@@ -6,7 +6,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                     <label for="loan_amount" class="block text-sm font-medium text-gray-700">Jumlah Pinjaman</label>
-                    <input wire:model="loan_amount" type="number" id="loan_amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <x-money-input wire:model="loan_amount" id="loan_amount" class="mt-1 sm:text-sm" />
                     @error('loan_amount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -51,8 +51,8 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($pinjaman as $item)
                         <tr>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($item->loan_date)->format('d M Y') }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($item->loan_amount, 2, ',', '.') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($item->loan_date)->isoFormat('D MMM YYYY') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">@rupiah($item->loan_amount)</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $item->tenor_months }} bulan</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
@@ -66,7 +66,7 @@
                                     {{ $item->status_text }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($item->remaining_balance, 2, ',', '.') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">@rupiah($item->remaining_balance)</td>
                         </tr>
                     @empty
                         <tr>

@@ -28,10 +28,10 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $user->nrp }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $user->full_name }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-mono text-gray-800">
-                                            Rp {{ number_format($user->getWallet('simpanan')?->balance ?? 0, 0, ',', '.') }}
+                                            @rupiah($user->getWallet('simpanan')?->balance ?? 0)
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-mono text-gray-800">
-                                            Rp {{ number_format($user->pinjaman_sum_loan_amount ?? 0, 0, ',', '.') }}
+                                            @rupiah($user->pinjaman_sum_loan_amount ?? 0)
                                         </td>
                                     </tr>
                                 @empty

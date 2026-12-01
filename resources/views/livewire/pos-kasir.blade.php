@@ -28,7 +28,7 @@
                 </div>
                 <div>
                     <x-input-label for="opening_balance" value="Saldo Awal (Uang Modal)" />
-                    <x-text-input id="opening_balance" type="number" class="mt-1 block w-full" wire:model.defer="opening_balance" placeholder="Contoh: 500000" />
+                    <x-money-input id="opening_balance" class="mt-1" wire:model="opening_balance" placeholder="Contoh: 500.000" />
                     @error('opening_balance') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 <div class="flex items-center space-x-2">
@@ -86,9 +86,9 @@
                                 <p class="font-semibold">{{ $item['name'] }}</p>
                                 <p class="text-sm text-gray-600">
                                     @if (($item['discount_pct'] ?? 0) > 0)
-                                        <span class="line-through text-gray-400">Rp {{ number_format($item['base_price'], 0, ',', '.') }}</span>
+                                        <span class="line-through text-gray-400">@rupiah($item['base_price'])</span>
                                     @endif
-                                    Rp {{ number_format($item['price'], 0, ',', '.') }}
+                                    @rupiah($item['price'])
                                 </p>
                             </div>
                             <div class="flex items-center">
@@ -109,12 +109,12 @@
                     @if ($cartDiscount > 0)
                         <div class="flex justify-between text-sm text-green-700 mb-1">
                             <span>Hemat (diskon)</span>
-                            <span>- Rp {{ number_format($cartDiscount, 0, ',', '.') }}</span>
+                            <span>- @rupiah($cartDiscount)</span>
                         </div>
                     @endif
                     <div class="flex justify-between font-bold text-lg">
                         <span>Total</span>
-                        <span>Rp {{ number_format($total, 0, ',', '.') }}</span>
+                        <span>@rupiah($total)</span>
                     </div>
 
                     <div class="mt-4">
@@ -122,12 +122,12 @@
                             <x-input-label for="cash_received" value="Uang Pembeli" />
                             <kbd class="font-sans text-sm font-semibold text-gray-500 border border-gray-300 rounded-md px-2 py-1">F3</kbd>
                         </div>
-                        <x-text-input id="cash_received" type="number" class="mt-1 block w-full" wire:model.live="cashReceived" placeholder="Masukkan jumlah uang" />
+                        <x-money-input id="cash_received" class="mt-1" wire:model.live="cashReceived" placeholder="Masukkan jumlah uang" />
                     </div>
 
                     <div class="mt-4 flex justify-between font-bold text-lg">
                         <span>Kembalian</span>
-                        <span>Rp {{ number_format($change, 0, ',', '.') }}</span>
+                        <span>@rupiah($change)</span>
                     </div>
                     <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div class="flex items-center space-x-2">
@@ -176,9 +176,9 @@
                             </div>
                             <div class="text-right mt-2">
                                 @if (($product['discount_pct'] ?? 0) > 0)
-                                    <p class="text-xs text-gray-400"><span class="line-through">Rp {{ number_format($product['base_price'], 0, ',', '.') }}</span> <span class="font-semibold text-green-700">-{{ rtrim(rtrim(number_format($product['discount_pct'], 2, ',', '.'), '0'), ',') }}%</span></p>
+                                    <p class="text-xs text-gray-400"><span class="line-through">@rupiah($product['base_price'])</span> <span class="font-semibold text-green-700">-{{ rtrim(rtrim(number_format($product['discount_pct'], 2, ',', '.'), '0'), ',') }}%</span></p>
                                 @endif
-                                <p class="font-semibold text-indigo-600">Rp {{ number_format($product['location_selling_price'], 0, ',', '.') }}</p>
+                                <p class="font-semibold text-indigo-600">@rupiah($product['location_selling_price'])</p>
                             </div>
                         </div>
                     @empty

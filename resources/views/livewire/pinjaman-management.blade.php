@@ -60,12 +60,12 @@
                                             <div class="text-sm text-gray-500">{{ $item->user->nrp }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm font-medium text-gray-900">Rp {{ number_format($item->loan_amount, 0, ',', '.') }}</div>
+                                            <div class="text-sm font-medium text-gray-900">@rupiah($item->loan_amount)</div>
                                             <div class="text-sm text-gray-500">{{ $item->tenor_months }} bulan @ {{ $item->interest_rate }}%</div>
                                             <div class="text-sm text-gray-500">{{ __(ucfirst($item->loan_type)) }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ \Carbon\Carbon::parse($item->loan_date)->isoFormat('D MMM YYYY') }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-mono text-gray-800">Rp {{ number_format($item->remaining_balance, 0, ',', '.') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-mono text-gray-800">@rupiah($item->remaining_balance)</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-center">
                                              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
                                                 @switch($item->status)

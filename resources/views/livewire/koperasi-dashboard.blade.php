@@ -18,7 +18,7 @@
                     <!-- Total Saldo Koperasi -->
                     <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 rounded-lg shadow-sm">
                         <p class="font-bold text-lg">Total Saldo Koperasi (Utama)</p>
-                        <p class="text-3xl mt-1">Rp {{ number_format($totalKoperasiBalance, 0, ',', '.') }}</p>
+                        <p class="text-3xl mt-1">@rupiah($totalKoperasiBalance)</p>
                     </div>
                 </div>
 
@@ -29,7 +29,7 @@
                         <form wire:submit.prevent="confirmDeposit">
                             <div class="mb-4">
                                 <label for="deposit_amount" class="block text-sm font-medium text-gray-700">Jumlah</label>
-                                <input wire:model="depositAmount" type="number" id="deposit_amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required>
+                                <x-money-input wire:model="depositAmount" id="deposit_amount" class="mt-1" required />
                                 @error('depositAmount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                             </div>
                             <div class="mb-4">
@@ -49,7 +49,7 @@
                         <form wire:submit.prevent="confirmWithdraw">
                             <div class="mb-4">
                                 <label for="withdraw_amount" class="block text-sm font-medium text-gray-700">Jumlah</label>
-                                <input wire:model="withdrawAmount" type="number" id="withdraw_amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required>
+                                <x-money-input wire:model="withdrawAmount" id="withdraw_amount" class="mt-1" required />
                                 @error('withdrawAmount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                             </div>
                             <div class="mb-4">
@@ -80,15 +80,15 @@
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @forelse ($transactions as $transaction)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ \Carbon\Carbon::parse($transaction->created_at)->format('d M Y H:i') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ \Carbon\Carbon::parse($transaction->created_at)->isoFormat('D MMM YYYY, HH:mm') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm">
                                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
                                                 {{ $transaction->type === 'deposit' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                                {{ ucfirst($transaction->type) }}
+                                                {{ __(ucfirst($transaction->type)) }}
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-900">
-                                            Rp {{ number_format($transaction->amount, 0, ',', '.') }}
+                                            @rupiah($transaction->amount)
                                         </td>
                                         <td class="px-6 py-4 text-sm text-gray-900">
                                             {{ $transaction->meta['description'] ?? 'N/A' }}

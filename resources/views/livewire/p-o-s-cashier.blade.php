@@ -27,7 +27,7 @@
                         <div class="flex justify-between items-center mb-3">
                             <div>
                                 <p class="font-semibold">{{ $item['name'] }}</p>
-                                <p class="text-sm text-gray-600">Rp {{ number_format($item['price'], 0, ',', '.') }}</p>
+                                <p class="text-sm text-gray-600">@rupiah($item['price'])</p>
                             </div>
                             <div class="flex items-center">
                                 <input type="number" min="1" wire:model.live="cart.{{ $id }}.quantity" wire:change="updateQuantity('{{ $id }}', $event.target.value)" class="w-16 text-center border-gray-300 rounded-md shadow-sm">
@@ -43,7 +43,7 @@
                 <div class="border-t pt-4 mt-4">
                     <div class="flex justify-between font-bold text-lg">
                         <span>Total</span>
-                        <span>Rp {{ number_format($total, 0, ',', '.') }}</span>
+                        <span>@rupiah($total)</span>
                     </div>
                     <div class="mt-4">
                         <h3 class="font-semibold mb-2">Metode Pembayaran</h3>
@@ -76,7 +76,7 @@
                                 <p class="font-bold text-sm">{{ $product->product_name }}</p>
                                 <p class="text-xs text-gray-500">{{ $product->category->name ?? '' }}</p>
                             </div>
-                            <p class="text-right font-semibold text-indigo-600 mt-2">Rp {{ number_format($product->selling_price, 0, ',', '.') }}</p>
+                            <p class="text-right font-semibold text-indigo-600 mt-2">@rupiah($product->selling_price)</p>
                         </div>
                     @empty
                         <p class="col-span-full text-center text-gray-500">Produk tidak ditemukan.</p>

@@ -15,7 +15,7 @@
                         <p><strong>Peminjam:</strong> {{ $angsuran->pinjaman->user->full_name }}</p>
                         <p><strong>Pinjaman ID:</strong> #{{ $angsuran->pinjaman_id }}</p>
                         <p><strong>Jatuh Tempo:</strong> {{ \Carbon\Carbon::parse($angsuran->due_date)->isoFormat('D MMM YYYY') }}</p>
-                        <p><strong>Jumlah:</strong> Rp {{ number_format($angsuran->amount, 0, ',', '.') }}</p>
+                        <p><strong>Jumlah:</strong> @rupiah($angsuran->amount)</p>
                     </div>
                     <p>Tindakan ini tidak dapat dibatalkan. Apakah Anda yakin?</p>
                 @else

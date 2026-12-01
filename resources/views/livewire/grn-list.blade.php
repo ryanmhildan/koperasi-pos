@@ -29,7 +29,7 @@
                                 @forelse ($grns as $grn)
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $grn->grn_id }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $grn->receipt_date->format('d M Y') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $grn->receipt_date->isoFormat('D MMM YYYY') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $grn->location->location_name ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $grn->reference_number }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $grn->creator->full_name ?? '-' }}</td>
@@ -62,7 +62,7 @@
 
                 <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
                     <div>
-                        <p><span class="font-semibold">Tanggal:</span> {{ $selectedGrn->receipt_date->format('d M Y') }}</p>
+                        <p><span class="font-semibold">Tanggal:</span> {{ $selectedGrn->receipt_date->isoFormat('D MMM YYYY') }}</p>
                         <p><span class="font-semibold">Lokasi:</span> {{ $selectedGrn->location->location_name ?? 'N/A' }}</p>
                     </div>
                     <div>
@@ -85,7 +85,7 @@
                                 <tr>
                                     <td class="px-4 py-2 whitespace-nowrap">{{ $detail->product->product_name }}</td>
                                     <td class="px-4 py-2 whitespace-nowrap">{{ $detail->quantity }}</td>
-                                    <td class="px-4 py-2 whitespace-nowrap">Rp {{ number_format($detail->price, 0, ',', '.') }}</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">@rupiah($detail->price)</td>
                                 </tr>
                             @empty
                                 <tr>

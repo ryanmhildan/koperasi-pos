@@ -13,7 +13,7 @@
             <div class="p-6">
                 <p class="mb-4">Anda akan melakukan {{ $action }} dengan detail berikut:</p>
                 <div class="p-4 mb-4 bg-gray-50 rounded-lg border">
-                    <p><strong>Jumlah:</strong> Rp {{ number_format($amount, 0, ',', '.') }}</p>
+                    <p><strong>Jumlah:</strong> @rupiah($amount)</p>
                     <p><strong>Deskripsi:</strong> {{ $description }}</p>
                 </div>
                 <p>Tindakan ini akan mempengaruhi saldo utama koperasi. Apakah Anda yakin?</p>

@@ -48,13 +48,13 @@
                         <tbody class="bg-white divide-y divide-gray-200">
                             @forelse ($shifts as $shift)
                                 <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap">{{ $shift->shift_date->format('d M Y') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ $shift->shift_date->isoFormat('D MMM YYYY') }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $shift->user->full_name ?? 'N/A' }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $shift->shift_start ? \Carbon\Carbon::parse($shift->shift_start)->format('H:i') : '-' }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap">{{ $shift->shift_end ? \Carbon\Carbon::parse($shift->shift_end)->format('H:i') : '-' }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-right">Rp {{ number_format($shift->opening_balance, 0, ',', '.') }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-right">Rp {{ number_format($shift->total_sales, 0, ',', '.') }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-right">Rp {{ number_format($shift->closing_balance, 0, ',', '.') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">@rupiah($shift->opening_balance)</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">@rupiah($shift->total_sales)</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">@rupiah($shift->closing_balance)</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-center">
                                         @if($shift->status == 'open')
                                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Terbuka</span>

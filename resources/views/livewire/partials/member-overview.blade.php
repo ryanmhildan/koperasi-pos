@@ -2,13 +2,13 @@
 <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
     <a href="{{ route('me.simpanan') }}" class="rounded-lg bg-white p-5 shadow-sm transition hover:shadow-md">
         <p class="text-sm text-gray-500">Saldo simpanan</p>
-        <p class="mt-1 text-2xl font-bold text-green-700">Rp {{ number_format($overview['savings'], 0, ',', '.') }}</p>
+        <p class="mt-1 text-2xl font-bold text-green-700">@rupiah($overview['savings'])</p>
         <p class="mt-2 text-xs text-gray-500">Bisa dipakai belanja di kasir atau dicairkan.</p>
     </a>
 
     <a href="{{ route('me.pinjaman') }}" class="rounded-lg bg-white p-5 shadow-sm transition hover:shadow-md">
         <p class="text-sm text-gray-500">Sisa pinjaman</p>
-        <p class="mt-1 text-2xl font-bold text-gray-900">Rp {{ number_format($overview['loanRemaining'], 0, ',', '.') }}</p>
+        <p class="mt-1 text-2xl font-bold text-gray-900">@rupiah($overview['loanRemaining'])</p>
         <p class="mt-2 text-xs text-gray-500">
             {{ $overview['activeLoans'] ? $overview['activeLoans'] . ' pinjaman aktif, termasuk bunga.' : 'Tidak ada pinjaman aktif.' }}
         </p>
@@ -21,7 +21,7 @@
     ])>
         <p class="text-sm text-gray-500">Angsuran berikutnya</p>
         @if ($overview['next'])
-            <p class="mt-1 text-2xl font-bold text-gray-900">Rp {{ number_format($overview['next']['amount'], 0, ',', '.') }}</p>
+            <p class="mt-1 text-2xl font-bold text-gray-900">@rupiah($overview['next']['amount'])</p>
             <p @class(['mt-2 text-xs', 'font-semibold text-red-700' => $overview['next']['overdue'], 'text-gray-500' => !$overview['next']['overdue']])>
                 {{ $overview['next']['overdue'] ? 'Terlambat, jatuh tempo' : 'Jatuh tempo' }} {{ $overview['next']['due']->isoFormat('D MMMM YYYY') }}
             </p>
@@ -65,7 +65,7 @@
                         <span class="block text-xs text-gray-500">{{ $tx->created_at->isoFormat('D MMM YYYY, HH:mm') }}</span>
                     </span>
                     <span @class(['shrink-0 font-semibold tabular-nums', 'text-green-700' => $tx->amount > 0, 'text-gray-900' => $tx->amount <= 0])>
-                        {{ $tx->amount > 0 ? '+' : '−' }} Rp {{ number_format(abs($tx->amount), 0, ',', '.') }}
+                        {{ $tx->amount > 0 ? '+' : '−' }} @rupiah(abs($tx->amount))
                     </span>
                 </li>
             @empty

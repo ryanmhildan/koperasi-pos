@@ -36,11 +36,11 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label class="block font-medium text-sm text-gray-700">Sisa Pinjaman</label>
-                                    <p class="mt-1 text-lg font-bold">Rp {{ number_format($pinjaman->remaining_balance, 0, ',', '.') }}</p>
+                                    <p class="mt-1 text-lg font-bold">@rupiah($pinjaman->remaining_balance)</p>
                                 </div>
                                 <div>
                                     <label class="block font-medium text-sm text-gray-700">Angsuran Berikutnya</label>
-                                    <p class="mt-1 text-lg font-bold">Rp {{ number_format($amount, 0, ',', '.') }}</p>
+                                    <p class="mt-1 text-lg font-bold">@rupiah($amount)</p>
                                 </div>
                             </div>
                             <div class="mt-4">
@@ -71,7 +71,7 @@
                                         @forelse ($installments as $installment)
                                             <tr>
                                                 <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($installment->due_date)->isoFormat('D MMM YYYY') }}</td>
-                                                <td class="px-6 py-4 whitespace-nowrap text-right">Rp {{ number_format($installment->amount, 0, ',', '.') }}</td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-right">@rupiah($installment->amount)</td>
                                                 <td class="px-6 py-4 whitespace-nowrap">
                                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
                                                         @if($installment->status == 'paid') bg-green-100 text-green-800

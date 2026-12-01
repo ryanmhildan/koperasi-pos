@@ -22,7 +22,7 @@
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $user->full_name }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $user->nrp }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($user->getWallet('simpanan')?->balance ?? 0, 2, ',', '.') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">@rupiah($user->getWallet('simpanan')?->balance ?? 0)</td>
                             <td class="px-6 py-4 whitespace-nowrap text-right">
                                 <button wire:click="openModal({{ $user->user_id }})" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                                     Top Up Saldo
@@ -61,7 +61,7 @@
                                 </div>
                                 <div>
                                     <label for="amount" class="block text-sm font-medium text-gray-700">Jumlah</label>
-                                    <input wire:model="amount" type="number" id="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                    <x-money-input wire:model="amount" id="amount" class="mt-1" />
                                     @error('amount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                 <div>

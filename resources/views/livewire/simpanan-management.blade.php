@@ -40,11 +40,11 @@
                                         @foreach ($pendingRequests as $request)
                                             <tr wire:key="pending-deposit-{{ $request->deposit_request_id }}">
                                                 <td class="px-3 py-2">{{ $request->user->full_name }} <span class="text-gray-500">({{ $request->user->nrp }})</span></td>
-                                                <td class="px-3 py-2 whitespace-nowrap">{{ $request->created_at->format('d M Y, H:i') }}</td>
+                                                <td class="px-3 py-2 whitespace-nowrap">{{ $request->created_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
                                                 <td class="px-3 py-2">{{ $request->notes ?? '-' }}</td>
-                                                <td class="px-3 py-2 text-right whitespace-nowrap">Rp {{ number_format($request->amount, 0, ',', '.') }}</td>
+                                                <td class="px-3 py-2 text-right whitespace-nowrap">@rupiah($request->amount)</td>
                                                 <td class="px-3 py-2 text-right whitespace-nowrap">
-                                                    <x-primary-button wire:click="approveDeposit({{ $request->deposit_request_id }})" wire:confirm="Setujui setoran Rp {{ number_format($request->amount, 0, ',', '.') }} untuk {{ $request->user->full_name }}? Pastikan uangnya sudah diterima." wire:loading.attr="disabled">Setujui</x-primary-button>
+                                                    <x-primary-button wire:click="approveDeposit({{ $request->deposit_request_id }})" wire:confirm="Setujui setoran @rupiah($request->amount) untuk {{ $request->user->full_name }}? Pastikan uangnya sudah diterima." wire:loading.attr="disabled">Setujui</x-primary-button>
                                                     <x-danger-button wire:click="rejectDeposit({{ $request->deposit_request_id }})" wire:confirm="Tolak pengajuan setoran ini?" wire:loading.attr="disabled">Tolak</x-danger-button>
                                                 </td>
                                             </tr>
@@ -84,7 +84,7 @@
                                             <span class="text-gray-500">N/A</span>
                                             @endif
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->created_at->format('d M Y H:i') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->created_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             @if($transaction->type === 'deposit')
                                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
@@ -98,7 +98,7 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $transaction->meta['description'] ?? '' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right font-mono @if($transaction->type === 'deposit') text-green-600 @else text-red-600 @endif">
-                                            {{ $transaction->type === 'deposit' ? '+' : '-' }} Rp {{ number_format(abs($transaction->amount), 0, ',', '.') }}
+                                            {{ $transaction->type === 'deposit' ? '+' : '-' }} @rupiah(abs($transaction->amount))
                                         </td>
                                     </tr>
                                 @empty

@@ -14,7 +14,7 @@
                     <div class="p-4 mb-4 bg-gray-50 rounded-lg border">
                         <p><strong>Peminjam:</strong> {{ $pinjaman->user->full_name }}</p>
                         <p><strong>Pinjaman ID:</strong> #{{ $pinjaman->pinjaman_id }}</p>
-                        <p><strong>Jumlah Pembayaran:</strong> Rp {{ number_format($amount, 0, ',', '.') }}</p>
+                        <p><strong>Jumlah Pembayaran:</strong> @rupiah($amount)</p>
                     </div>
                     <p>Pastikan saldo Anda mencukupi. Apakah Anda yakin?</p>
                 @else

@@ -24,10 +24,10 @@
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $product->product_code }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $product->product_name }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap">Rp {{ number_format($product->average_cost_price, 0, ',', '.') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">@rupiah($product->average_cost_price)</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"> {{-- New column data --}}
                                             @forelse ($product->sellingPrices as $sellingPrice)
-                                                <div>{{ $sellingPrice->location->location_name ?? 'N/A' }}: <span class="text-green-600">Rp {{ number_format($sellingPrice->selling_price, 0, ',', '.') }}</span></div>
+                                                <div>{{ $sellingPrice->location->location_name ?? 'N/A' }}: <span class="text-green-600">@rupiah($sellingPrice->selling_price)</span></div>
                                             @empty
                                                 <div>Tidak ada harga khusus.</div>
                                             @endforelse
@@ -86,7 +86,7 @@
                                 </div>
                                 <div>
                                     <label class="text-sm">Harga Jual</label>
-                                    <input type="number" step="any" wire:model="editingSellingPrice.selling_price" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm text-sm">
+                                    <x-money-input wire:model="editingSellingPrice.selling_price" class="mt-1 text-sm" />
                                     @error('editingSellingPrice.selling_price') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                  <div>
@@ -113,7 +113,7 @@
                                 @forelse($sellingPrices as $price)
                                     <tr>
                                         <td class="px-2 py-1">{{ $price->location->location_name }}</td>
-                                        <td class="px-2 py-1">Rp {{ number_format($price->selling_price, 0, ',', '.') }}</td>
+                                        <td class="px-2 py-1">@rupiah($price->selling_price)</td>
                                         <td class="px-2 py-1">{{ $price->discount }}%</td>
                                         <td class="px-2 py-1 text-right">
                                             @if($showDeleteConfirmation && $priceIdToDelete === $price->selling_id)

@@ -140,8 +140,10 @@ class PosKasir extends Component
             return;
         }
 
+        // Cash actually in the drawer: cancelled sales gave their money back.
         $totalSales = SalesTransaction::where('drawer_id', $this->cashDrawer->drawer_id)
             ->where('payment_method', 'cash')
+            ->where('status', 'completed')
             ->sum('total_amount');
 
         $closing_balance = $this->cashDrawer->opening_balance + $totalSales;

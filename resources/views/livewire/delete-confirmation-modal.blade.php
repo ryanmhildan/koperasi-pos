@@ -13,7 +13,7 @@
                     <p class="mb-4">Anda akan menghapus pinjaman untuk:</p>
                     <div class="p-4 mb-4 bg-gray-50 rounded-lg border">
                         <p><strong>Nama:</strong> {{ $pinjaman->user->full_name }}</p>
-                        <p><strong>Jumlah:</strong> Rp {{ number_format($pinjaman->loan_amount, 0, ',', '.') }}</p>
+                        <p><strong>Jumlah:</strong> @rupiah($pinjaman->loan_amount)</p>
                         <p><strong>Status:</strong> <span class="font-semibold">{{ $pinjaman->status_text }}</span></p>
                     </div>
                     @if($pinjaman->status !== 'pending')

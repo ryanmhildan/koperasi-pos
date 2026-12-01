@@ -46,17 +46,11 @@
                             @forelse ($transactions as $transaction)
                                 <tr class="{{ $transaction->status === 'voided' ? 'bg-gray-100 text-gray-500' : '' }}"> {{-- Conditional styling for voided rows --}}
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium {{ $transaction->status === 'voided' ? 'text-gray-500' : 'text-gray-900' }}">{{ $transaction->transaction_number }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm">{{ $transaction->created_at->format('d M Y, H:i') }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">{{ $transaction->occurred_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">{{ $transaction->cashier->full_name ?? 'N/A' }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @if($transaction->payment_method === 'credit_card')
-                                            {{ $transaction->customer->full_name ?? 'N/A' }}
-                                        @else
-                                            -
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-right">Rp {{ number_format($transaction->total_amount, 0, ',', '.') }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center">{{ ucfirst(str_replace('_', ' ', $transaction->payment_method)) }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">{{ $transaction->customer->full_name ?? '-' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-right">@rupiah($transaction->total_amount)</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center">{{ $transaction->payment_label }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
                                         @if ($transaction->status === 'voided')
                                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Dibatalkan</span>
@@ -64,11 +58,9 @@
                                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Selesai</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-1"> {{-- Added space-x-1 for button spacing --}}
-                                        <x-secondary-button wire:click="viewDetails({{ $transaction->transaction_id }})" class="px-2 py-1 text-xs" title="Lihat detail transaksi">Detail</x-secondary-button> {{-- Adjusted button size and added title --}}
-                                        @if ($transaction->status !== 'voided' && auth()->user()->can('void sales'))
-                                            <x-danger-button wire:click="confirmVoid({{ $transaction->transaction_id }})" class="px-2 py-1 text-xs" title="Batalkan transaksi ini">Batal</x-danger-button> {{-- Adjusted button size and added title --}}
-                                        @endif
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        {{-- Cancelling lives in the detail view: rare, and should not sit next to every row. --}}
+                                        <x-secondary-button wire:click="viewDetails({{ $transaction->transaction_id }})" class="px-2 py-1 text-xs">Detail</x-secondary-button>
                                     </td>
                                 </tr>
                             @empty
@@ -103,12 +95,15 @@
                                     Detail Transaksi: {{ $selectedTransaction->transaction_number }}
                                 </h3>
                                 <div class="mt-4 text-sm text-gray-600">
-                                    <p><strong>Tanggal:</strong> {{ $selectedTransaction->created_at->format('d M Y, H:i') }}</p>
+                                    <p><strong>Tanggal:</strong> {{ $selectedTransaction->occurred_at->isoFormat('D MMMM YYYY, HH:mm') }}</p>
                                     <p><strong>Kasir:</strong> {{ $selectedTransaction->cashier->full_name ?? 'N/A' }}</p>
-                                    @if($selectedTransaction->payment_method === 'credit_card')
-                                    <p><strong>Pelanggan:</strong> {{ $selectedTransaction->customer->full_name ?? 'N/A' }}</p>
+                                    @if ($selectedTransaction->customer)
+                                    <p><strong>Pelanggan:</strong> {{ $selectedTransaction->customer->full_name }}</p>
                                     @endif
-                                    <p><strong>Metode Pembayaran:</strong> {{ ucfirst(str_replace('_', ' ', $selectedTransaction->payment_method)) }}</p>
+                                    <p><strong>Metode Pembayaran:</strong> {{ $selectedTransaction->payment_label }}</p>
+                                    @if ($selectedTransaction->status === 'voided')
+                                    <p class="mt-1"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Dibatalkan</span></p>
+                                    @endif
                                 </div>
                                 <div class="mt-4 overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200 mt-2">
@@ -125,8 +120,8 @@
                                                 <tr>
                                                     <td class="px-4 py-2 whitespace-nowrap">{{ $detail->product->product_name ?? 'Produk Dihapus' }}</td>
                                                     <td class="px-4 py-2 whitespace-nowrap text-center">{{ $detail->quantity }}</td>
-                                                    <td class="px-4 py-2 whitespace-nowrap text-right">Rp {{ number_format($detail->selling_price, 0, ',', '.') }}</td>
-                                                    <td class="px-4 py-2 whitespace-nowrap text-right">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                                                    <td class="px-4 py-2 whitespace-nowrap text-right">@rupiah($detail->selling_price)</td>
+                                                    <td class="px-4 py-2 whitespace-nowrap text-right">@rupiah($detail->total_price)</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -134,16 +129,16 @@
                                             @if ($selectedTransaction->discount > 0)
                                                 <tr>
                                                     <td colspan="3" class="px-4 py-2 text-right">Subtotal (sebelum diskon)</td>
-                                                    <td class="px-4 py-2 text-right">Rp {{ number_format($selectedTransaction->sub_total, 0, ',', '.') }}</td>
+                                                    <td class="px-4 py-2 text-right">@rupiah($selectedTransaction->sub_total)</td>
                                                 </tr>
                                                 <tr>
                                                     <td colspan="3" class="px-4 py-2 text-right text-green-700">Diskon</td>
-                                                    <td class="px-4 py-2 text-right text-green-700">- Rp {{ number_format($selectedTransaction->discount, 0, ',', '.') }}</td>
+                                                    <td class="px-4 py-2 text-right text-green-700">- @rupiah($selectedTransaction->discount)</td>
                                                 </tr>
                                             @endif
                                             <tr>
                                                 <td colspan="3" class="px-4 py-2 text-right font-bold">Total Akhir</td>
-                                                <td class="px-4 py-2 text-right font-bold">Rp {{ number_format($selectedTransaction->total_amount, 0, ',', '.') }}</td>
+                                                <td class="px-4 py-2 text-right font-bold">@rupiah($selectedTransaction->total_amount)</td>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -151,10 +146,16 @@
                             </div>
                         </div>
                     </div>
-                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm" wire:click="closeModal">
-                            Tutup
-                        </button>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            @if ($selectedTransaction->status === 'completed' && auth()->user()->can('void sales'))
+                                <button type="button" wire:click="confirmVoid({{ $selectedTransaction->transaction_id }})"
+                                        class="text-sm font-medium text-red-700 hover:text-red-900 hover:underline">
+                                    Batalkan transaksi ini…
+                                </button>
+                            @endif
+                        </div>
+                        <x-secondary-button wire:click="closeModal">Tutup</x-secondary-button>
                     </div>
                 </div>
             </div>
@@ -168,7 +169,7 @@
         </x-slot>
 
         <x-slot name="content">
-            {{ __('Anda yakin ingin membatalkan transaksi ini? Stok akan dikembalikan dan limit kartu kredit (jika ada) akan dipulihkan.') }}
+            Stok barang akan dikembalikan. Jika dibayar dengan wallet, saldo simpanan pelanggan juga dikembalikan. Pembatalan tidak bisa diurungkan.
         </x-slot>
 
         <x-slot name="footer">

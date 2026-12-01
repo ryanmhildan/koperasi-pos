@@ -34,7 +34,7 @@
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/15"><x-icon name="cart" class="h-6 w-6" /></span>
                     <span class="min-w-0">
                         <span class="block font-semibold">Shift aktif · {{ $shift['location'] }}</span>
-                        <span class="block text-sm text-brand-100">Sejak {{ $shift['since'] }} · {{ $shift['count'] }} transaksi · Rp {{ number_format($shift['sales'], 0, ',', '.') }}</span>
+                        <span class="block text-sm text-brand-100">Sejak {{ $shift['since'] }} · {{ $shift['count'] }} transaksi · @rupiah($shift['sales'])</span>
                     </span>
                     <span class="ml-auto shrink-0 text-sm font-semibold">Lanjut →</span>
                 </a>
@@ -45,7 +45,7 @@
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-800"><x-icon name="receipt" class="h-6 w-6" /></span>
                     <span>
                         <span class="block text-sm text-gray-500">Penjualan hari ini · {{ $sales['scope'] }}</span>
-                        <span class="block text-2xl font-bold text-gray-900">Rp {{ number_format($sales['total'], 0, ',', '.') }}</span>
+                        <span class="block text-2xl font-bold text-gray-900">@rupiah($sales['total'])</span>
                         <span class="block text-xs text-gray-500">{{ $sales['count'] }} transaksi selesai</span>
                     </span>
                 </a>
