@@ -61,6 +61,14 @@ class Angsuran extends Model
     }
 
     /**
+     * Not paid yet, late or not. 'overdue' rows exist from older code that stored lateness as a status.
+     */
+    public function scopeUnpaid($query)
+    {
+        return $query->whereIn('status', ['pending', 'overdue']);
+    }
+
+    /**
      * Scope for paid angsuran
      */
     public function scopePaid($query)
@@ -85,7 +93,7 @@ class Angsuran extends Model
      */
     public function getIsOverdueAttribute()
     {
-        return $this->status === 'pending' && $this->due_date < Carbon::now();
+        return in_array($this->status, ['pending', 'overdue'], true) && $this->due_date->lt(today());
     }
 
     /**
@@ -210,12 +218,8 @@ class Angsuran extends Model
     {
         parent::boot();
 
-        // Auto-update overdue status when accessing model
-        static::retrieved(function ($angsuran) {
-            if ($angsuran->status === 'pending' && $angsuran->due_date < Carbon::now()) {
-                $angsuran->status = 'overdue';
-                $angsuran->save();
-            }
-        });
+        // No longer rewrites pending -> overdue whenever a row is read: that wrote to the
+        // database on every page view and hid late installments from code that looks for
+        // 'pending'. "Late" is derived from due_date instead (see scopeUnpaid / is_overdue).
     }
 }

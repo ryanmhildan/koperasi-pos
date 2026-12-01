@@ -38,7 +38,7 @@ angsurannya sendiri.
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/pos-kasir.png" alt="Layar kasir dengan keranjang belanja dan diskon"><br><sub><b>Kasir</b> — keranjang, diskon, total, dan pembayaran</sub></td>
-    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Dashboard menu berdasarkan peran"><br><sub><b>Dashboard</b> — menu sesuai peran pengguna</sub></td>
+    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Dashboard admin dengan penjualan hari ini dan pekerjaan yang menunggu"><br><sub><b>Dashboard</b> — penjualan hari ini dan pekerjaan yang menunggu</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/stock.png" alt="Manajemen stok per lokasi"><br><sub><b>Stok</b> — stok per lokasi dan riwayatnya</sub></td>
@@ -49,7 +49,7 @@ angsurannya sendiri.
     <td><img src="docs/screenshots/angsuran.png" alt="Daftar pinjaman untuk kelola angsuran"><br><sub><b>Angsuran</b> — pinjaman aktif dan sisa saldonya</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/member-summary.png" alt="Ringkasan akun anggota"><br><sub><b>Portal anggota</b> — saldo simpanan dan pinjaman aktif</sub></td>
+    <td><img src="docs/screenshots/member-summary.png" alt="Ringkasan akun anggota: saldo, sisa pinjaman, angsuran berikutnya, dan transaksi terakhir"><br><sub><b>Portal anggota</b> — saldo, angsuran berikutnya, dan pengajuan</sub></td>
     <td><img src="docs/screenshots/login.png" alt="Halaman login dengan NRP"><br><sub><b>Login</b> — masuk menggunakan NRP</sub></td>
   </tr>
 </table>
@@ -142,7 +142,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 69 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 73 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.

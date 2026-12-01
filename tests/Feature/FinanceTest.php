@@ -192,6 +192,28 @@ class FinanceTest extends TestCase
         $this->assertSame(11, $loan->angsuran()->where('status', 'pending')->count(), 'Exactly one installment paid.');
     }
 
+    public function test_late_installment_is_paid_first_and_reading_does_not_change_it(): void
+    {
+        $loan = $this->approvedLoan($this->member);
+        $first = $loan->angsuran()->orderBy('due_date')->firstOrFail();
+        $first->forceFill(['due_date' => today()->subDays(5)])->save();
+        // Older code stored lateness as a status; such rows must still be payable.
+        $second = $loan->angsuran()->orderBy('due_date')->skip(1)->firstOrFail();
+        $second->forceFill(['status' => 'overdue', 'due_date' => today()->subDay()])->save();
+
+        $this->assertSame('pending', $first->fresh()->status, 'Reading a late installment must not rewrite it.');
+        $this->assertTrue($first->fresh()->is_overdue);
+
+        Livewire::actingAs($this->member)->test(MyAngsuran::class)
+            ->set('pinjaman_id', $loan->pinjaman_id)
+            ->call('confirmPayAngsuran')
+            ->call('confirmPayAngsuran');
+
+        $this->assertSame('paid', $first->fresh()->status, 'The oldest late installment is paid first.');
+        $this->assertSame('paid', $second->fresh()->status, "An installment stored as 'overdue' can be paid.");
+        $this->assertSame(10, $loan->angsuran()->unpaid()->count());
+    }
+
     public function test_member_cannot_see_or_pay_someone_elses_loan(): void
     {
         $loan = $this->approvedLoan($this->otherMember);

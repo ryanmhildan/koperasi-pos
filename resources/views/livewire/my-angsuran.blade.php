@@ -75,9 +75,9 @@
                                                 <td class="px-6 py-4 whitespace-nowrap">
                                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
                                                         @if($installment->status == 'paid') bg-green-100 text-green-800
-                                                        @elseif($installment->status == 'pending' && $installment->due_date < now()) bg-red-100 text-red-800
+                                                        @elseif($installment->is_overdue) bg-red-100 text-red-800
                                                         @else bg-yellow-100 text-yellow-800 @endif">
-                                                        {{ $installment->status == 'pending' && $installment->due_date < now() ? __('Overdue') : __(ucfirst($installment->status)) }}
+                                                        {{ $installment->is_overdue ? __('Overdue') : __(ucfirst($installment->status)) }}
                                                     </span>
                                                 </td>
                                                 @php($paidOn = $installment->paid_date ?? $installment->payment_date)

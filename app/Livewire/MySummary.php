@@ -2,38 +2,18 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
+use App\Support\MemberOverview;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Pinjaman;
+use Livewire\Component;
 
 class MySummary extends Component
 {
-    public $totalSimpanan;
-    public $totalPinjaman;
-
-    protected $listeners = ['loanApproved' => 'refresh'];
-
-    public function mount()
-    {
-        $this->refresh();
-    }
-
-    public function refresh()
-    {
-        $user = Auth::user();
-
-        // Get total savings from 'simpanan' wallet
-        $simpananWallet = $user->getWallet('simpanan');
-        $this->totalSimpanan = $simpananWallet ? $simpananWallet->balance : 0;
-
-        // Get total outstanding loans
-        $this->totalPinjaman = Pinjaman::where('user_id', $user->user_id)
-            ->where('status', 'active')
-            ->sum('remaining_balance');
-    }
+    protected $listeners = ['loanApproved' => '$refresh'];
 
     public function render()
     {
-        return view('livewire.my-summary');
+        return view('livewire.my-summary', [
+            'overview' => MemberOverview::for(Auth::user()),
+        ]);
     }
 }

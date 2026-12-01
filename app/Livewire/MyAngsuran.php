@@ -63,7 +63,7 @@ class MyAngsuran extends Component
         }
 
         $this->installments = $this->pinjaman->angsuran()->orderBy('due_date')->get();
-        $next = $this->installments->firstWhere('status', 'pending');
+        $next = $this->installments->first(fn ($a) => in_array($a->status, ['pending', 'overdue'], true));
         $this->amount = $next ? self::amountDue($next) : 0;
     }
 
@@ -97,7 +97,7 @@ class MyAngsuran extends Component
                 }
 
                 $installment = $loan->angsuran()
-                    ->where('status', 'pending')
+                    ->unpaid()
                     ->orderBy('due_date')
                     ->lockForUpdate()
                     ->first();
