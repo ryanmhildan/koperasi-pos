@@ -40,9 +40,10 @@
             </div>
         </div>
     @else
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {{-- Cart has a fixed width next to the products from lg up; the product grid fills the rest. --}}
+        <div class="grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-6">
             <!-- Left Column: Cart -->
-            <div class="lg:col-span-1 bg-white rounded-lg shadow-md p-4 flex flex-col h-full">
+            <div class="bg-white rounded-lg shadow-md p-4 flex flex-col h-full">
                 <div class="mb-4">
                     <div class="flex items-center space-x-2">
                         <x-input-label for="customer_search" value="Pelanggan (untuk bayar via wallet)" />
@@ -129,7 +130,7 @@
                         <span>Kembalian</span>
                         <span>@rupiah($change)</span>
                     </div>
-                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2 gap-2">
                         <div class="flex items-center space-x-2">
                             <x-primary-button id="btn-process-cash" wire:click="confirmTransaction('cash')" class="w-full justify-center" :disabled="empty($cart)">
                                 Proses Cash
@@ -154,7 +155,7 @@
             </div>
 
             <!-- Right Column: Products -->
-            <div class="lg:col-span-2">
+            <div class="min-w-0">
                 <div class="mb-4 flex items-start space-x-4">
                     <div class="flex-grow flex items-center space-x-2">
                         <kbd class="font-sans text-sm font-semibold text-gray-500 border border-gray-300 rounded-md px-2 py-1">F1</kbd>
@@ -167,7 +168,7 @@
                         <kbd class="font-sans text-sm font-semibold text-gray-500 border border-gray-300 rounded-md px-2 py-1">F8</kbd>
                     </div>
                 </div>
-                <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 max-h-[75vh] overflow-y-auto p-2 bg-gray-50 rounded-lg" tabindex="0">
+                <div id="product-grid" class="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 max-h-[75vh] overflow-y-auto p-2 bg-gray-50 rounded-lg" tabindex="0">
                     @forelse ($products as $product)
                 <div wire:key="product-{{ $product['product_id'] }}" wire:click="addToCart({{ $product['product_id'] }})" data-product-id="{{ $product['product_id'] }}" data-product-price="{{ $product['location_selling_price'] }}" class="product-item cursor-pointer border rounded-lg p-3 bg-white hover:shadow-lg transition-shadow duration-200 flex flex-col justify-between aspect-square">
                             <div>

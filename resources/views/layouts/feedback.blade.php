@@ -5,7 +5,8 @@
     - a thin progress bar while a Livewire request runs longer than a moment;
     - the clicked button is marked busy (spinner, no second click) until its request ends;
     - request errors (expired session, no access, server error) as toasts instead of
-      Livewire's English dialogs.
+      Livewire's English dialogs;
+    - on phones, tables become labelled stacked cards (see .table-stack in app.css).
 --}}
 @php
     $initialToasts = collect(['success' => 'success', 'message' => 'success', 'error' => 'error'])
@@ -65,6 +66,20 @@
             bar.classList.add('opacity-0');
             document.querySelectorAll('[data-busy]').forEach(el => el.removeAttribute('data-busy'));
         };
+
+        // Phones show tables as stacked cards (app.css, .table-stack); label each cell with
+        // its column heading. Runs on load and after every Livewire update re-renders rows.
+        const stackTables = () => document.querySelectorAll('table:not(.no-stack)').forEach((table) => {
+            table.classList.add('table-stack');
+            const headings = [...table.querySelectorAll('thead th')].map(th => th.textContent.replace(/\s+/g, ' ').trim());
+            table.querySelectorAll('tbody tr, tfoot tr').forEach((tr) => {
+                [...tr.children].forEach((td, i) => {
+                    if (!td.hasAttribute('data-label')) td.setAttribute('data-label', td.colSpan > 1 ? '' : (headings[i] ?? ''));
+                });
+            });
+        });
+        stackTables();
+        Livewire.hook('commit', ({ succeed }) => succeed(() => queueMicrotask(stackTables)));
 
         Livewire.hook('request', ({ respond, succeed, fail }) => {
             inFlight++;

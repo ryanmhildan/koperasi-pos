@@ -31,3 +31,45 @@ button[data-busy]::before {
     vertical-align: -0.1em;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/*
+ * Phones: tables become stacked cards, one row per card, each value labelled with its
+ * column heading (data-label, filled in by layouts/feedback.blade.php). Wider screens
+ * keep the normal table. Opt out with class "no-stack".
+ */
+@media (max-width: 639px) {
+    table.table-stack thead { display: none; }
+    table.table-stack,
+    table.table-stack tbody,
+    table.table-stack tfoot,
+    table.table-stack tr { display: block; width: 100%; }
+    table.table-stack tr { padding: 0.75rem 0; }
+    table.table-stack td {
+        display: block;
+        width: 100%;
+        padding: 0.25rem 1rem !important;
+        white-space: normal !important;
+        text-align: right !important;
+        overflow-wrap: anywhere;
+    }
+    /* Label floats left; the cell's own content (text, badges, buttons) stays together on the right. */
+    table.table-stack td::before {
+        content: attr(data-label);
+        float: left;
+        margin-right: 1rem;
+        text-align: left;
+        font-family: Figtree, ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.75rem;
+        line-height: 1.5rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: rgb(107 114 128);
+    }
+    table.table-stack td::after { content: ''; display: block; clear: both; }
+    /* No heading (action buttons, empty-state rows): centre the content instead. */
+    table.table-stack td[data-label=""],
+    table.table-stack td[colspan] { text-align: center !important; }
+    table.table-stack td[data-label=""]::before,
+    table.table-stack td[colspan]::before { content: none; }
+}
