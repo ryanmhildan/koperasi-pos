@@ -1,65 +1,56 @@
-<nav class="bg-white border-b border-gray-100 fixed top-0 left-0 right-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Back Button -->
-                @if(!request()->routeIs('dashboard'))
-                <div class="shrink-0 flex items-center mr-4">
-                    <button onclick="window.history.back()" class="p-2 rounded-md text-gray-600 hover:text-gray-800 hover:bg-gray-200 focus:outline-none focus:bg-gray-200 focus:text-gray-800 transition duration-150 ease-in-out">
-                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
-                    </button>
-                </div>
-                @endif
+{{-- Top bar: menu button (mobile), page title with breadcrumb, and the account menu. --}}
+@php($page = \App\Support\Navigation::current())
 
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="h-9 w-auto" />
-                    </a>
-                </div>
+<header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
+    <div class="flex items-center gap-3 h-16 px-4 sm:px-6">
+        <button type="button" class="-ml-1 p-2 rounded-md text-gray-600 hover:bg-gray-100 lg:hidden" @click="sidebarOpen = true" aria-label="Buka menu">
+            <x-icon name="menu" class="h-6 w-6" />
+        </button>
 
-                <!-- Navigation Links (removed) -->
-
-            </div>
-
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ml-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->full_name }}</div>
-                            <div class="ml-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        @can('edit users')
-                            <x-dropdown-link :href="route('admin.roles')" wire:navigate>
-                                {{ __('Kelola Role') }}
-                            </x-dropdown-link>
-                        @endcan
-
-                        <x-dropdown-link :href="route('profile')" wire:navigate>
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
+        <div class="min-w-0 flex-1">
+            @if (count($page['trail']) > 1)
+                <nav class="hidden sm:flex items-center gap-1 text-xs text-gray-500" aria-label="Breadcrumb">
+                    <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
+                    @foreach (array_slice($page['trail'], 0, -1) as [$label, $url])
+                        <x-icon name="chevron-right" class="h-3 w-3 text-gray-400" />
+                        @if ($url)
+                            <a href="{{ $url }}" class="hover:text-gray-700">{{ $label }}</a>
+                        @else
+                            <span>{{ $label }}</span>
+                        @endif
+                    @endforeach
+                </nav>
+            @endif
+            <h1 class="truncate text-lg font-semibold text-gray-900 leading-tight">{{ $page['title'] ?? config('app.name') }}</h1>
         </div>
+
+        <x-dropdown align="right" width="48">
+            <x-slot name="trigger">
+                <button class="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 focus:outline-none">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-900 text-xs font-semibold text-white" aria-hidden="true">
+                        {{ \Illuminate\Support\Str::of(Auth::user()->full_name)->explode(' ')->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('') }}
+                    </span>
+                    <span class="hidden sm:block text-left leading-tight">
+                        <span class="block font-medium text-gray-800">{{ Auth::user()->full_name }}</span>
+                        <span class="block text-xs text-gray-500">{{ Auth::user()->getRoleNames()->first() }}</span>
+                    </span>
+                    <x-icon name="chevron-down" class="h-4 w-4 text-gray-400" />
+                </button>
+            </x-slot>
+
+            <x-slot name="content">
+                <x-dropdown-link :href="route('profile')">
+                    {{ __('Profile') }}
+                </x-dropdown-link>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <x-dropdown-link :href="route('logout')"
+                            onclick="event.preventDefault(); this.closest('form').submit();">
+                        {{ __('Log Out') }}
+                    </x-dropdown-link>
+                </form>
+            </x-slot>
+        </x-dropdown>
     </div>
-</nav>
+</header>

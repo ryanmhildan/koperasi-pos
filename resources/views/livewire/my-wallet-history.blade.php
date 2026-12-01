@@ -1,6 +1,5 @@
 <div class="p-6">
     <div class="bg-white shadow-md rounded-lg p-6">
-        <h2 class="text-2xl font-bold mb-4">Riwayat Transaksi Wallet</h2>
 
         <div class="mb-4">
             <label for="walletType" class="block text-sm font-medium text-gray-700">Pilih Wallet</label>

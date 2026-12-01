@@ -1,6 +1,5 @@
 <div class="p-6">
     <div class="bg-white shadow-md rounded-lg p-6">
-        <h2 class="text-2xl font-bold mb-4">Ringkasan Akun Saya</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4">

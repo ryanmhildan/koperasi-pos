@@ -1,95 +1,56 @@
-<div class="max-w-5xl mx-auto pt-18 pb-8">
-    <!-- Welcome Header (Centered) -->
-    <div class="mb-10 pt-6 text-center">
-        <h1 class="text-4xl font-bold text-gray-800">Halo, {{ auth()->user()->full_name }}!</h1>
-        <p class="mt-2 text-lg text-gray-500">Selamat datang kembali. @if($role) Anda login sebagai <strong>{{ $role }}</strong>@endif</p>
+@php
+    // Search text per menu item: label, description and section, lower-cased.
+    $haystack = fn ($section, $item) => mb_strtolower($item['label'] . ' ' . $item['description'] . ' ' . $section['title']);
+    $all = collect($sections)->flatMap(fn ($s) => collect($s['items'])->map(fn ($i) => $haystack($s, $i)))->values();
+@endphp
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
+     x-data="{ q: '', hit(h) { const t = this.q.toLowerCase().trim(); return !t || h.includes(t); } }">
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-900">Halo, {{ auth()->user()->full_name }}!</h2>
+        <p class="mt-1 text-gray-500">Selamat datang kembali.@if ($role) Anda login sebagai <strong class="text-gray-700">{{ $role }}</strong>.@endif</p>
     </div>
 
-    <!-- Search Bar Placeholder (Centered) -->
-    <div class="mb-12 px-6">
-        <div class="relative max-w-lg mx-auto">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
-                <svg class="w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none">
-                    <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
+    <div class="mb-8 max-w-lg">
+        <label for="menu-search" class="sr-only">Cari menu</label>
+        <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                <x-icon name="search" />
             </span>
-            <input type="text" placeholder="Cari menu atau fitur..." class="w-full py-3 pl-10 pr-4 text-gray-700 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring focus:ring-blue-300 focus:border-blue-300">
+            <input id="menu-search" type="search" x-model="q" placeholder="Cari menu, misalnya: stok, pinjaman…" autocomplete="off"
+                   class="w-full rounded-lg border-gray-200 bg-white py-2.5 pl-10 pr-4 text-gray-700 shadow-sm focus:border-brand-500 focus:ring-brand-500">
         </div>
     </div>
 
-    @can('view reports')
-    <!-- Admin Menu Section -->
-    <div class="mb-12 px-6">
-        <p class="text-base font-semibold text-gray-600 mb-3">Admin</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @foreach ($adminMenu as $item)
-                @can($item['permission'])
-                    <a href="{{ route($item['route']) }}" class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
-                        <h3 class="text-lg font-semibold text-gray-800">{{ $item['label'] }}</h3>
-                        <p class="text-gray-500 mt-1">{{ $item['description'] }}</p>
+    @foreach ($sections as $section)
+        {{-- A section hides itself when the search matches none of its items. --}}
+        <section class="mb-10" x-show="@js(collect($section['items'])->map(fn ($i) => $haystack($section, $i))->values()).some(h => hit(h))">
+            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500">{{ $section['title'] }}</h3>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                @foreach ($section['items'] as $item)
+                    <a href="{{ route($item['route']) }}" x-show="hit(@js($haystack($section, $item)))"
+                       @class([
+                           'group flex items-start gap-4 rounded-lg p-5 shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2',
+                           'bg-brand-900 text-white hover:bg-brand-800' => $item['featured'] ?? false,
+                           'bg-white text-gray-800' => !($item['featured'] ?? false),
+                       ])>
+                        <span @class([
+                            'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+                            'bg-white/15 text-white' => $item['featured'] ?? false,
+                            'bg-brand-50 text-brand-800 group-hover:bg-brand-100' => !($item['featured'] ?? false),
+                        ])>
+                            <x-icon :name="$item['icon']" class="h-6 w-6" />
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block font-semibold">{{ $item['label'] }}</span>
+                            <span @class(['mt-0.5 block text-sm', 'text-brand-100' => $item['featured'] ?? false, 'text-gray-500' => !($item['featured'] ?? false)])>{{ $item['description'] }}</span>
+                        </span>
                     </a>
-                @endcan
-            @endforeach
-        </div>
-    </div>
-    @endif
+                @endforeach
+            </div>
+        </section>
+    @endforeach
 
-    @can('access pos')
-    <!-- Kasir Menu Section -->
-    <div class="mb-12 px-6">
-        <p class="text-base font-semibold text-gray-600 mb-3">Kasir</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @foreach ($kasirMenu as $item)
-                @can($item['permission'])
-                    @if($item['featured'] ?? false)
-                        <a href="{{ route($item['route']) }}" class="bg-blue-500 text-white p-6 rounded-lg shadow-lg hover:bg-blue-600 transition-colors duration-300">
-                            <h3 class="text-xl font-bold">{{ $item['label'] }}</h3>
-                            <p class="mt-1">{{ $item['description'] }}</p>
-                        </a>
-                    @else
-                        <a href="{{ route($item['route']) }}" class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
-                            <h3 class="text-lg font-semibold text-gray-800">{{ $item['label'] }}</h3>
-                            <p class="text-gray-500 mt-1">{{ $item['description'] }}</p>
-                        </a>
-                    @endif
-                @endcan
-            @endforeach
-        </div>
-    </div>
-    @endcan
-
-    @can('view simpanan')
-    <!-- Koperasi Menu Section -->
-    <div class="mb-12 px-6">
-        <p class="text-base font-semibold text-gray-600 mb-3">Koperasi</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @foreach ($koperasiMenu as $item)
-                @can($item['permission'])
-                    <a href="{{ route($item['route']) }}" class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
-                        <h3 class="text-lg font-semibold text-gray-800">{{ $item['label'] }}</h3>
-                        <p class="text-gray-500 mt-1">{{ $item['description'] }}</p>
-                    </a>
-                @endcan
-            @endforeach
-        </div>
-    </div>
-    @endcan
-
-    @can('isAnggota')
-    <!-- Anggota Menu Section -->
-    <div class="mb-12 px-6">
-        <p class="text-base font-semibold text-gray-600 mb-3">Anggota</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @foreach ($anggotaMenu as $item)
-                @can($item['permission'])
-                    <a href="{{ route($item['route']) }}" class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
-                        <h3 class="text-lg font-semibold text-gray-800">{{ $item['label'] }}</h3>
-                        <p class="text-gray-500 mt-1">{{ $item['description'] }}</p>
-                    </a>
-                @endcan
-            @endforeach
-        </div>
-    </div>
-    @endcan
-
+    <p x-show="!@js($all).some(h => hit(h))" x-cloak class="text-gray-500">
+        Tidak ada menu yang cocok dengan "<span x-text="q"></span>".
+    </p>
 </div>

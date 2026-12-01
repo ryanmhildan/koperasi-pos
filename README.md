@@ -142,7 +142,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 66 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 69 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.

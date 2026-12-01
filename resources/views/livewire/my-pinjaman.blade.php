@@ -1,6 +1,5 @@
 <div class="p-6">
     <div class="bg-white shadow-md rounded-lg p-6">
-        <h2 class="text-2xl font-bold mb-4">Pinjaman Saya</h2>
 
         <!-- Form to Request Pinjaman -->
         <form wire:submit.prevent="requestPinjaman" class="mb-6">

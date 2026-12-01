@@ -1,6 +1,5 @@
 <div class="p-6">
     <div class="bg-white shadow-md rounded-lg p-6">
-        <h2 class="text-2xl font-bold mb-4">Pengajuan Pencairan</h2>
 
         <!-- Current Balance -->
         <div class="mb-6 p-4 bg-blue-100 border-l-4 border-blue-500 text-blue-700">

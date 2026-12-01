@@ -1,6 +1,5 @@
 <div class="p-6">
     <div class="bg-white shadow-md rounded-lg p-6">
-        <h2 class="text-2xl font-bold mb-4">Top Up Saldo Simpanan</h2>
 
         <!-- Search -->
         <div class="mb-4">

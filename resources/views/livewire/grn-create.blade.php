@@ -1,10 +1,9 @@
 
 <div>
-    <div class="py-12">
+    <div class="py-6">
         <div class="max-w-full mx-auto sm:px-6 lg:px-8"> {{-- Changed max-w-7xl to max-w-full --}}
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
-                    <h2 class="text-2xl font-semibold mb-4">Buat Penerimaan Barang (GRN) Baru</h2>
 
                     <!-- Header Form -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 border-b pb-6">

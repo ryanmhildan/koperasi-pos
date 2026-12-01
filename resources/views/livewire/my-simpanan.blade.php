@@ -1,9 +1,8 @@
 <div class="p-6">
     <div class="bg-white shadow-md rounded-lg p-6">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="text-2xl font-bold">Simpanan Saya</h2>
-            <div class="text-right">
-                <p class="text-lg text-gray-600">Total Saldo Simpanan</p>
+        <div class="mb-4">
+            <div>
+                <p class="text-sm text-gray-600">Total Saldo Simpanan</p>
                 <p class="text-2xl font-bold text-green-600">Rp {{ number_format($wallet?->balance ?? 0, 2, ',', '.') }}</p>
             </div>
         </div>

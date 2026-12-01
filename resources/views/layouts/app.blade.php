@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Koperasi POS') }}</title>
+    @php($pageTitle = \App\Support\Navigation::current()['title'])
+    <title>{{ $pageTitle ? $pageTitle . ' · ' : '' }}{{ config('app.name', 'Koperasi POS') }}</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     
@@ -12,11 +13,16 @@
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @livewireStyles
 </head>
-<body class="font-sans antialiased">
-    <div class="min-h-screen bg-gray-100">
+<body class="font-sans antialiased bg-gray-100"
+      x-data="{ sidebarOpen: false, collapsed: localStorage.getItem('sidebarCollapsed') === '1' }"
+      x-init="$watch('collapsed', v => localStorage.setItem('sidebarCollapsed', v ? '1' : '0'))"
+      @keydown.escape.window="sidebarOpen = false">
+    @include('layouts.sidebar')
+
+    <div class="min-h-screen transition-[padding] duration-200 lg:pl-64" :class="collapsed ? 'lg:!pl-16' : ''">
         @include('layouts.navigation')
-        
-        <main class="pt-20">
+
+        <main>
             {{ $slot }}
         </main>
     </div>
