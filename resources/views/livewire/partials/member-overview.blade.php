@@ -14,16 +14,25 @@
         </p>
     </a>
 
+    @php($late = $overview['next']['overdue'] ?? false)
+    @php($soon = $overview['next']['dueSoon'] ?? false)
     <a href="{{ route('me.angsuran') }}" @class([
         'rounded-lg p-5 shadow-sm transition hover:shadow-md',
-        'bg-red-50 ring-1 ring-red-200' => $overview['next']['overdue'] ?? false,
-        'bg-white' => !($overview['next']['overdue'] ?? false),
+        'bg-red-50 ring-1 ring-red-200' => $late,
+        'bg-yellow-50 ring-1 ring-yellow-200' => $soon,
+        'bg-white' => !$late && !$soon,
     ])>
         <p class="text-sm text-gray-500">Angsuran berikutnya</p>
         @if ($overview['next'])
             <p class="mt-1 text-2xl font-bold text-gray-900">@rupiah($overview['next']['amount'])</p>
-            <p @class(['mt-2 text-xs', 'font-semibold text-red-700' => $overview['next']['overdue'], 'text-gray-500' => !$overview['next']['overdue']])>
-                {{ $overview['next']['overdue'] ? 'Terlambat, jatuh tempo' : 'Jatuh tempo' }} {{ $overview['next']['due']->isoFormat('D MMMM YYYY') }}
+            <p @class(['mt-2 text-xs', 'font-semibold text-red-700' => $late, 'font-semibold text-yellow-800' => $soon, 'text-gray-500' => !$late && !$soon])>
+                @if ($late)
+                    Terlambat, jatuh tempo {{ $overview['next']['due']->isoFormat('D MMMM YYYY') }}. Bayar sekarang agar tidak menumpuk.
+                @elseif ($soon)
+                    Jatuh tempo {{ $overview['next']['due']->isoFormat('D MMMM YYYY') }} ({{ $overview['next']['due']->isToday() ? 'hari ini' : 'dalam ' . today()->diffInDays($overview['next']['due']) . ' hari' }}).
+                @else
+                    Jatuh tempo {{ $overview['next']['due']->isoFormat('D MMMM YYYY') }}
+                @endif
             </p>
         @else
             <p class="mt-1 text-2xl font-bold text-gray-400">-</p>

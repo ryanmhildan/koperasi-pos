@@ -14,7 +14,7 @@ class SalesTransaction extends Model
     protected $fillable = [
         'transaction_number', 'user_id', 'cashier_id', 'drawer_id',
         'transaction_date', 'transaction_time', 'sub_total',
-        'discount', 'total_amount', 'payment_method', 'status', 'notes'
+        'discount', 'total_amount', 'amount_paid', 'change_amount', 'payment_method', 'status', 'notes'
     ];
 
     protected $casts = [
@@ -22,6 +22,8 @@ class SalesTransaction extends Model
         'sub_total' => 'decimal:2',
         'discount' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'amount_paid' => 'decimal:2',
+        'change_amount' => 'decimal:2',
     ];
 
     /** When the sale happened: transaction_date plus transaction_time (created_at can differ, e.g. imported data). */

@@ -40,7 +40,7 @@ class DashboardData
                 'count' => Pinjaman::where('status', 'pending')->count()];
         }
         if ($user->can('view angsuran')) {
-            $items[] = ['label' => 'Angsuran terlambat', 'hint' => 'Lewat jatuh tempo, belum dibayar', 'icon' => 'calendar', 'route' => 'koperasi.angsuran',
+            $items[] = ['label' => 'Angsuran terlambat', 'hint' => 'Lewat jatuh tempo, belum dibayar', 'icon' => 'calendar', 'route' => 'koperasi.tunggakan',
                 'count' => Angsuran::unpaid()->whereDate('due_date', '<', today())->count()];
         }
         if ($user->can('view stock')) {

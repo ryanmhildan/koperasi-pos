@@ -18,6 +18,8 @@ class PosKasir extends Component
     public $total = 0;
     public $cashReceived = 0;
     public $change = 0;
+    /** For "Cetak ulang struk" after a sale. */
+    public $lastTransactionId = null;
     public $cashDrawer;
     public $products;
     public $customer_search = '';
@@ -391,6 +393,16 @@ class PosKasir extends Component
                 $subTotal = collect($items)->sum(fn ($item) => $item['base'] * $item['quantity']);
                 $this->total = collect($items)->sum(fn ($item) => $item['price'] * $item['quantity']);
 
+                // Cash: what the customer handed over. Empty means exact money (uang pas).
+                $paid = $this->total;
+                if ($this->transactionType === 'cash') {
+                    $received = (int) round((float) $this->cashReceived);
+                    if ($received > 0 && $received < $this->total) {
+                        throw new PosTransactionException('Uang pembeli kurang dari total belanja.');
+                    }
+                    $paid = max($received, $this->total);
+                }
+
                 $simpananWallet = null;
                 if ($this->transactionType === 'wallet') {
                     $simpananWallet = $this->selected_customer->getWallet('simpanan');
@@ -409,6 +421,8 @@ class PosKasir extends Component
                     'sub_total' => $subTotal,
                     'discount' => $subTotal - $this->total,
                     'total_amount' => $this->total,
+                    'amount_paid' => $paid,
+                    'change_amount' => $paid - $this->total,
                     'payment_method' => $this->transactionType,
                     'status' => 'completed',
                 ]);
@@ -467,6 +481,9 @@ class PosKasir extends Component
         $this->loadProducts();
 
         session()->flash('success', 'Transaksi berhasil! No: ' . $transaction->transaction_number);
+        $this->lastTransactionId = $transaction->transaction_id;
+        // The page prints it in a hidden frame when "Cetak struk otomatis" is on.
+        $this->dispatch('receipt-ready', url: route('pos.receipt', $transaction));
         $this->confirmingTransaction = false;
         $this->dispatch('close-modal', 'confirm-transaction');
     }

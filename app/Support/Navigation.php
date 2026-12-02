@@ -29,11 +29,13 @@ class Navigation
                 ['label' => 'Simpanan', 'description' => 'Setoran dan persetujuannya.', 'route' => 'koperasi.simpanan', 'permission' => 'view simpanan', 'icon' => 'banknotes'],
                 ['label' => 'Pinjaman', 'description' => 'Pengajuan dan persetujuan pinjaman.', 'route' => 'koperasi.pinjaman', 'permission' => 'view pinjaman', 'icon' => 'card'],
                 ['label' => 'Angsuran', 'description' => 'Jadwal dan pembayaran angsuran.', 'route' => 'koperasi.angsuran', 'permission' => 'view angsuran', 'icon' => 'calendar'],
+                ['label' => 'Tunggakan', 'description' => 'Angsuran terlambat dan jatuh tempo minggu ini, kirim pengingat.', 'route' => 'koperasi.tunggakan', 'permission' => 'view angsuran', 'icon' => 'clock'],
                 ['label' => 'Pencairan', 'description' => 'Setujui atau tolak penarikan tunai.', 'route' => 'koperasi.cashout', 'permission' => 'view cashout', 'icon' => 'download'],
             ]],
             ['title' => 'Admin', 'items' => [
                 ['label' => 'Pengguna', 'description' => 'Akun dan peran pengguna.', 'route' => 'admin.users', 'permission' => 'view users', 'icon' => 'users'],
                 ['label' => 'Role & Izin', 'description' => 'Hak akses tiap peran.', 'route' => 'admin.roles', 'permission' => 'edit users', 'icon' => 'shield'],
+                ['label' => 'Laporan Penjualan', 'description' => 'Omzet, laba kotor, produk terlaris, ekspor Excel.', 'route' => 'report.sales', 'permission' => 'view reports', 'icon' => 'chart'],
                 ['label' => 'Histori Shift', 'description' => 'Riwayat shift kasir.', 'route' => 'report.shifts', 'permission' => 'view reports', 'icon' => 'clock'],
                 ['label' => 'Harga Jual', 'description' => 'Harga dan diskon per lokasi.', 'route' => 'admin.pricing', 'permission' => 'edit products', 'icon' => 'tag'],
                 ['label' => 'Lokasi', 'description' => 'Toko dan gudang.', 'route' => 'admin.locations', 'permission' => 'view locations', 'icon' => 'pin'],

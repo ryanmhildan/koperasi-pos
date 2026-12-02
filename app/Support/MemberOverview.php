@@ -38,6 +38,8 @@ class MemberOverview
                 'amount' => (int) ceil(round((float) $nextInstallment->amount + (float) $nextInstallment->denda, 2)),
                 'due' => $nextInstallment->due_date,
                 'overdue' => $nextInstallment->due_date->lt(today()),
+                // Due within a week: shown in amber as a reminder.
+                'dueSoon' => $nextInstallment->due_date->between(today(), today()->addDays(7)),
             ] : null,
             'pending' => $pending,
             'recent' => $simpanan ? $simpanan->transactions()->latest()->limit(5)->get() : collect(),

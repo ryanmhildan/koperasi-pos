@@ -76,6 +76,7 @@
                                     <p><strong>Pelanggan:</strong> {{ $selectedTransaction->customer->full_name }}</p>
                                     @endif
                                     <p><strong>Metode Pembayaran:</strong> {{ $selectedTransaction->payment_label }}</p>
+                                    <p class="mt-2"><a href="{{ route('pos.receipt', $selectedTransaction) }}" target="_blank" rel="noopener" class="font-medium text-brand-700 hover:underline">Cetak struk</a></p>
                                 </div>
                                 <div class="mt-4 overflow-x-auto">
                                     <table class="min-w-full divide-y divide-gray-200 mt-2">

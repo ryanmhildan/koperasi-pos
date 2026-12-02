@@ -151,6 +151,20 @@
                         <kbd class="font-sans text-sm font-semibold text-gray-500 border border-gray-300 rounded-md px-2 py-1">F7</kbd>
                     </div>
 
+                    {{-- Receipts: printed automatically after each sale (hidden frame), or reprinted here. --}}
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"
+                         x-data="{ auto: localStorage.getItem('autoPrintReceipt') !== '0' }"
+                         x-init="$watch('auto', v => localStorage.setItem('autoPrintReceipt', v ? '1' : '0'))">
+                        <label class="inline-flex items-center gap-2 text-gray-600">
+                            <input type="checkbox" x-model="auto" class="rounded border-gray-300 text-brand-700 focus:ring-brand-500">
+                            Cetak struk otomatis
+                        </label>
+                        @if ($lastTransactionId)
+                            <a href="{{ route('pos.receipt', $lastTransactionId) }}?print=1" target="_blank" rel="noopener"
+                               class="font-medium text-brand-700 hover:underline">Cetak ulang struk terakhir</a>
+                        @endif
+                    </div>
+
                 </div>
             </div>
 
@@ -273,6 +287,18 @@
     }
 </style>
 <script>
+    // After a sale: print its receipt in a hidden frame (a pop-up would be blocked),
+    // unless the cashier turned "Cetak struk otomatis" off.
+    window.addEventListener('receipt-ready', (event) => {
+        if (localStorage.getItem('autoPrintReceipt') === '0') return;
+        document.getElementById('receipt-frame')?.remove();
+        const frame = document.createElement('iframe');
+        frame.id = 'receipt-frame';
+        frame.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
+        frame.src = event.detail.url + '?print=1';
+        document.body.appendChild(frame);
+    });
+
     document.addEventListener('livewire:initialized', () => {
         // Force close the history modal on initial load as a safeguard
         window.dispatchEvent(new CustomEvent('close-modal', { detail: 'transaction-history-modal' }));

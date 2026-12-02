@@ -47,6 +47,18 @@ class PosCheckoutTest extends TestCase
         $this->location = Location::firstOrFail();
     }
 
+    protected function tearDown(): void
+    {
+        // These tests commit for real (wallet balances only apply on commit), so leave an empty
+        // schema behind: test classes that run later and seed inside a transaction would
+        // otherwise collide with this seed data.
+        if (config('database.default') === 'pgsql') {
+            $this->artisan('migrate:fresh');
+        }
+
+        parent::tearDown();
+    }
+
     private function setPrice(float $price): void
     {
         SellingPrice::updateOrCreate(

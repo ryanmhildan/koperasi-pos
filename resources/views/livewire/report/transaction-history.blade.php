@@ -101,6 +101,7 @@
                                     <p><strong>Pelanggan:</strong> {{ $selectedTransaction->customer->full_name }}</p>
                                     @endif
                                     <p><strong>Metode Pembayaran:</strong> {{ $selectedTransaction->payment_label }}</p>
+                                    <p class="mt-2"><a href="{{ route('pos.receipt', $selectedTransaction) }}" target="_blank" rel="noopener" class="font-medium text-brand-700 hover:underline">Cetak struk</a></p>
                                     @if ($selectedTransaction->status === 'voided')
                                     <p class="mt-1"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Dibatalkan</span></p>
                                     @endif

@@ -38,11 +38,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/pinjaman', PinjamanManagement::class)->name('pinjaman')->middleware('permission:view pinjaman');
         Route::get('/angsuran/{pinjamanId?}', \App\Livewire\AdminAngsuranManagement::class)->name('angsuran')->middleware('permission:view angsuran');
         Route::get('/cashout', \App\Livewire\AdminCashOutManagement::class)->name('cashout')->middleware('permission:view cashout');
+        Route::get('/tunggakan', \App\Livewire\OverdueInstallments::class)->name('tunggakan')->middleware('permission:view angsuran');
     });
 
     // POS Routes
     Route::prefix('pos')->name('pos.')->group(function () {
         Route::get('/kasir', PosKasir::class)->name('kasir')->middleware('permission:access pos');
+        Route::get('/receipt/{transaction}', [\App\Http\Controllers\ReceiptController::class, 'show'])->name('receipt')->middleware('permission:access pos|view reports');
         Route::get('/products', ProductManagement::class)->name('products')->middleware('permission:view products');
         Route::get('/stock', StockManagement::class)->name('stock')->middleware('permission:view stock');
         Route::get('/stock-movements', \App\Livewire\StockMovementManagement::class)->name('stock-movements')->middleware('permission:view stock');
@@ -56,6 +58,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('report')->name('report.')->group(function () {
         Route::get('/transactions', TransactionHistory::class)->name('transactions')->middleware('permission:access pos|view reports');
         Route::get('/shifts', ShiftHistory::class)->name('shifts')->middleware('permission:view reports');
+        Route::get('/sales', \App\Livewire\Report\SalesReportPage::class)->name('sales')->middleware('permission:view reports');
+        Route::get('/sales/export', \App\Http\Controllers\SalesReportExportController::class)->name('sales.export')->middleware('permission:export reports');
     });
 
     // Admin only routes
