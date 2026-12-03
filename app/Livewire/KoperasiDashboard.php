@@ -30,9 +30,9 @@ class KoperasiDashboard extends Component
     protected function rules()
     {
         return [
-            'depositAmount' => 'required|numeric|min:1',
+            'depositAmount' => 'required|integer|min:1|max:1000000000',
             'depositDescription' => 'required|string|max:255',
-            'withdrawAmount' => 'required|numeric|min:1',
+            'withdrawAmount' => 'required|integer|min:1|max:1000000000',
             'withdrawDescription' => 'required|string|max:255',
         ];
     }
@@ -60,7 +60,7 @@ class KoperasiDashboard extends Component
     public function confirmDeposit()
     {
         $this->validate([
-            'depositAmount' => 'required|numeric|min:1',
+            'depositAmount' => 'required|integer|min:1|max:1000000000',
             'depositDescription' => 'required|string|max:255',
         ]);
         $this->dispatch('openKoperasiTransactionModal', 
@@ -73,7 +73,7 @@ class KoperasiDashboard extends Component
     public function confirmWithdraw()
     {
         $this->validate([
-            'withdrawAmount' => 'required|numeric|min:1',
+            'withdrawAmount' => 'required|integer|min:1|max:1000000000',
             'withdrawDescription' => 'required|string|max:255',
         ]);
         $this->dispatch('openKoperasiTransactionModal', 
@@ -85,67 +85,67 @@ class KoperasiDashboard extends Component
 
     public function handleTransaction($action)
     {
-        if ($action === 'deposit') {
-            $this->executeDeposit();
-        } elseif ($action === 'withdraw') {
-            $this->executeWithdraw();
-        }
+        $this->moveKoperasiCash($action === 'withdraw' ? 'withdraw' : 'deposit');
     }
 
+    // Kept for the existing buttons/listeners; both go through moveKoperasiCash().
     public function executeDeposit()
     {
-        try {
-            DB::transaction(function () {
-                $koperasiWallet = $this->getKoperasiWallet();
-                if (!$koperasiWallet) {
-                    throw new \Exception('Wallet utama koperasi tidak ditemukan.');
-                }
-                
-                $meta = [
-                    'description' => $this->depositDescription,
-                    'action_by_user_id' => Auth::id(),
-                    'action_by_user_name' => Auth::user()->full_name,
-                ];
-
-                $koperasiWallet->deposit($this->depositAmount, $meta);
-                
-                session()->flash('message', 'Deposit berhasil.');
-                $this->reset(['depositAmount', 'depositDescription']);
-                $this->refreshBalance();
-            });
-        } catch (\Exception $e) {
-            session()->flash('error', 'Gagal melakukan deposit: ' . $e->getMessage());
-        }
+        $this->moveKoperasiCash('deposit');
     }
 
     public function executeWithdraw()
     {
-        try {
-            DB::transaction(function () {
-                $koperasiWallet = $this->getKoperasiWallet();
-                if (!$koperasiWallet) {
-                    throw new \Exception('Wallet utama koperasi tidak ditemukan.');
-                }
+        $this->moveKoperasiCash('withdraw');
+    }
 
-                if ($koperasiWallet->balance < $this->withdrawAmount) {
-                    throw new \Exception('Saldo tidak mencukupi untuk melakukan penarikan.');
+    /**
+     * Put money into, or take it out of, the koperasi's main wallet. These methods can be
+     * called straight from the browser, so access and input are checked again here, and the
+     * wallet row is locked so two withdrawals cannot both pass the balance check.
+     */
+    private function moveKoperasiCash(string $type): void
+    {
+        $this->authorize('view koperasi dashboard');
+
+        $amountField = $type . 'Amount';
+        $descriptionField = $type . 'Description';
+        $data = $this->validate([
+            $amountField => 'required|integer|min:1|max:1000000000',
+            $descriptionField => 'required|string|max:255',
+        ]);
+
+        try {
+            DB::transaction(function () use ($type, $data, $amountField, $descriptionField) {
+                $wallet = $this->getKoperasiWallet();
+                if (!$wallet) {
+                    throw new \RuntimeException('Wallet utama koperasi belum disiapkan.');
+                }
+                $wallet = $wallet::whereKey($wallet->getKey())->lockForUpdate()->first();
+
+                $amount = (int) $data[$amountField];
+                if ($type === 'withdraw' && $wallet->balance < $amount) {
+                    throw new \RuntimeException('Saldo kas koperasi tidak mencukupi.');
                 }
 
                 $meta = [
-                    'description' => $this->withdrawDescription,
+                    'description' => $data[$descriptionField],
                     'action_by_user_id' => Auth::id(),
                     'action_by_user_name' => Auth::user()->full_name,
                 ];
-
-                $koperasiWallet->withdraw($this->withdrawAmount, $meta);
-
-                session()->flash('message', 'Penarikan berhasil.');
-                $this->reset(['withdrawAmount', 'withdrawDescription']);
-                $this->refreshBalance();
+                $type === 'deposit' ? $wallet->deposit($amount, $meta) : $wallet->withdraw($amount, $meta);
             });
-        } catch (\Exception $e) {
-            session()->flash('error', 'Gagal melakukan penarikan: ' . $e->getMessage());
+
+            session()->flash('message', $type === 'deposit' ? 'Setoran ke kas koperasi tercatat.' : 'Penarikan dari kas koperasi tercatat.');
+            $this->reset([$amountField, $descriptionField]);
+        } catch (\RuntimeException $e) {
+            session()->flash('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Transaksi kas gagal, tidak ada data yang tersimpan. Coba lagi.');
         }
+
+        $this->refreshBalance();
     }
 
     public function render()

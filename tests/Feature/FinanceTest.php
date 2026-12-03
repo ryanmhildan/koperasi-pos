@@ -350,4 +350,31 @@ class FinanceTest extends TestCase
 
         $this->assertSame('pending', $request->fresh()->status);
     }
+
+    // --- Koperasi cash (Dashboard Koperasi) ---------------------------------------
+
+    public function test_koperasi_cash_deposit_and_withdraw_are_checked_and_cannot_overdraw(): void
+    {
+        $before = $this->koperasiBalance();
+
+        Livewire::actingAs($this->admin)->test(\App\Livewire\KoperasiDashboard::class)
+            ->set('depositAmount', 100000)->set('depositDescription', 'Modal awal')
+            ->call('executeDeposit')
+            ->assertDispatched('toast', type: 'success', message: 'Setoran ke kas koperasi tercatat.')
+            ->set('withdrawAmount', $before + 100000 + 1)->set('withdrawDescription', 'Terlalu besar')
+            ->call('executeWithdraw')
+            ->assertDispatched('toast', type: 'error', message: 'Saldo kas koperasi tidak mencukupi.')
+            ->set('withdrawAmount', '2500.5')->set('withdrawDescription', 'Pecahan')
+            ->call('executeWithdraw')
+            ->assertHasErrors('withdrawAmount');
+
+        $this->assertSame($before + 100000, $this->koperasiBalance());
+
+        // Members cannot move koperasi cash, even by calling the method directly.
+        Livewire::actingAs($this->member)->test(\App\Livewire\KoperasiDashboard::class)
+            ->set('depositAmount', 5000)->set('depositDescription', 'x')
+            ->call('executeDeposit')
+            ->assertForbidden();
+        $this->assertSame($before + 100000, $this->koperasiBalance());
+    }
 }
