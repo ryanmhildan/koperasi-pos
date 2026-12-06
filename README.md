@@ -27,7 +27,7 @@ angsurannya sendiri.
 | Modul | Yang bisa dilakukan |
 |---|---|
 | **Kasir (POS)** | Buka/tutup shift per lokasi, keranjang belanja, diskon, bayar tunai atau via wallet anggota, cetak struk thermal (otomatis atau ulang), pintasan keyboard (F1–F9). |
-| **Inventori** | Produk, kategori, satuan, lokasi, harga jual, stok per lokasi, pergerakan stok, dan penerimaan barang (GRN). |
+| **Inventori** | Produk, kategori, satuan, lokasi, harga jual, stok per lokasi, pergerakan stok, penerimaan barang (GRN), dan stock opname (hitung fisik dengan alasan dan nilai setiap selisih). |
 | **Keuangan koperasi** | Setoran simpanan pokok, wajib, dan sukarela (anggota mengajukan, admin menyetujui setelah uang diterima), pemantauan simpanan wajib bulanan, pinjaman, jadwal dan pembayaran angsuran, daftar tunggakan dengan pengingat WhatsApp, pencairan tunai, dan kalkulator SHU per anggota. |
 | **Portal anggota** | Ringkasan akun, simpanan, pinjaman, angsuran, pencairan, dan riwayat wallet milik sendiri. |
 | **Laporan** | Laporan penjualan per periode (omzet, laba kotor, produk terlaris, ekspor CSV untuk Excel), riwayat transaksi (detail, cetak ulang struk, pembatalan), dan riwayat shift kasir. |
@@ -142,7 +142,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 90 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 94 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.

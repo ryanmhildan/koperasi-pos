@@ -30,6 +30,8 @@ use App\Livewire\SimpananManagement;
 use App\Livewire\SimpananWajib;
 use App\Livewire\StockManagement;
 use App\Livewire\StockMovementManagement;
+use App\Livewire\StockOpnameCreate;
+use App\Livewire\StockOpnameIndex;
 use App\Livewire\TopUpSimpanan;
 use App\Livewire\UnitManagement;
 use App\Livewire\UserFinancialSummary;
@@ -75,6 +77,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/products', ProductManagement::class)->name('products')->middleware('permission:view products');
         Route::get('/stock', StockManagement::class)->name('stock')->middleware('permission:view stock');
         Route::get('/stock-movements', StockMovementManagement::class)->name('stock-movements')->middleware('permission:view stock');
+        Route::get('/stock-opname', StockOpnameIndex::class)->name('stock-opname.index')->middleware('permission:edit stock');
+        Route::get('/stock-opname/hitung', StockOpnameCreate::class)->name('stock-opname.create')->middleware('permission:edit stock');
         Route::get('/grn', GrnList::class)->name('grn.index')->middleware('permission:view grn');
         Route::get('/grn/create', GrnCreate::class)->name('grn.create')->middleware('permission:create grn');
     });

@@ -24,22 +24,37 @@
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @forelse ($stockMovements as $movement)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $movement->movement_date->isoFormat('D MMM YYYY, HH:mm') }}</td>
+                                        @php
+                                            // movement_date has no time; created_at does.
+                                            $out = $movement->movement_type === 'out';
+                                            $source = match ($movement->reference_type) {
+                                                'purchase' => 'Penerimaan barang',
+                                                'sales' => 'Penjualan',
+                                                'void_sales' => 'Pembatalan penjualan',
+                                                'stock_opname' => 'Stock opname',
+                                                default => $movement->reference_type ? ucfirst(str_replace('_', ' ', class_basename($movement->reference_type))) : null,
+                                            };
+                                        @endphp
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $movement->movement_date->isoFormat('D MMM YYYY') }}, {{ $movement->created_at?->format('H:i') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $movement->product->product_name ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">{{ $movement->location->location_name ?? 'N/A' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                                                @if($movement->movement_type == 'in') bg-green-100 text-green-800 @elseif($movement->movement_type == 'out') bg-red-100 text-red-800 @else bg-gray-100 text-gray-800 @endif">
-                                                {{ ucfirst($movement->movement_type) }}
+                                            <span @class(['px-2 inline-flex text-xs leading-5 font-semibold rounded-full', 'bg-green-100 text-green-800' => $movement->movement_type === 'in', 'bg-red-100 text-red-800' => $out, 'bg-gray-100 text-gray-800' => !in_array($movement->movement_type, ['in', 'out'])])>
+                                                {{ ['in' => 'Masuk', 'out' => 'Keluar', 'adjustment' => 'Penyesuaian'][$movement->movement_type] ?? $movement->movement_type }}
                                             </span>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right font-semibold {{ $movement->quantity >= 0 ? 'text-green-600' : 'text-red-600' }}">
-                                            {{ number_format($movement->quantity) }}
+                                        <td @class(['px-6 py-4 whitespace-nowrap text-right font-semibold tabular-nums', 'text-red-600' => $out, 'text-green-600' => !$out])>
+                                            {{ $out ? '−' : '+' }}{{ number_format(abs($movement->quantity), 0, ',', '.') }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap">
-                                            {{ $movement->reference_type ? (class_basename($movement->reference_type) . ' #' . $movement->reference_id) : '-' }}
+                                        <td class="px-6 py-4">
+                                            @if ($movement->reference_type === 'stock_opname' && auth()->user()->can('edit stock'))
+                                                <a href="{{ route('pos.stock-opname.index', ['lihat' => $movement->reference_id]) }}" class="font-medium text-brand-700 hover:underline">{{ $source }} #{{ $movement->reference_id }}</a>
+                                            @else
+                                                {{ $source ? $source . ($movement->reference_id ? ' #' . $movement->reference_id : '') : '-' }}
+                                            @endif
+                                            @if ($movement->notes)<div class="text-xs text-gray-500">{{ $movement->notes }}</div>@endif
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap">{{ $movement->createdBy->name ?? 'System' }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">{{ $movement->createdBy->full_name ?? 'Sistem' }}</td>
                                     </tr>
                                 @empty
                                     <tr>

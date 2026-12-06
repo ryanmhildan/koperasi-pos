@@ -20,6 +20,7 @@ class Navigation
                 ['label' => 'Riwayat Transaksi', 'description' => 'Transaksi POS, detail, dan pembatalan.', 'route' => 'report.transactions', 'permission' => 'access pos', 'icon' => 'receipt'],
                 ['label' => 'Stok', 'description' => 'Stok per lokasi.', 'route' => 'pos.stock', 'permission' => 'view stock', 'icon' => 'cube'],
                 ['label' => 'Histori Stok', 'description' => 'Pergerakan stok masuk dan keluar.', 'route' => 'pos.stock-movements', 'permission' => 'view stock', 'icon' => 'arrows'],
+                ['label' => 'Stock Opname', 'description' => 'Hitung stok fisik, catat barang rusak atau hilang.', 'route' => 'pos.stock-opname.index', 'permission' => 'edit stock', 'icon' => 'clipboard', 'children' => ['pos.stock-opname.create' => 'Hitung Stok']],
                 ['label' => 'Produk', 'description' => 'Daftar produk.', 'route' => 'pos.products', 'permission' => 'view products', 'icon' => 'archive'],
                 ['label' => 'Penerimaan Barang', 'description' => 'Catat barang masuk (GRN).', 'route' => 'pos.grn.index', 'permission' => 'view grn', 'icon' => 'truck', 'children' => ['pos.grn.create' => 'Buat Penerimaan Barang']],
             ]],
