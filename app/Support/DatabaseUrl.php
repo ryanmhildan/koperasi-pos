@@ -8,6 +8,7 @@ namespace App\Support;
  * "SSL connection has been closed unexpectedly" / "Endpoint ID is not specified".
  * Neon's documented workaround: put the endpoint ID in front of the password
  * ("endpoint=ep-xxx$password"). This does that for Neon URLs and leaves any other URL alone.
+ * It also pins port 5432, which Neon URLs leave out.
  */
 class DatabaseUrl
 {
@@ -24,14 +25,14 @@ class DatabaseUrl
         }
 
         $password = rawurldecode($parts['pass']);
-        if (str_starts_with($password, 'endpoint=')) {
-            return $url;
+        if (!str_starts_with($password, 'endpoint=')) {
+            $password = 'endpoint=' . $m[1] . '$' . $password;
         }
-
-        $password = rawurlencode('endpoint=' . $m[1] . '$' . $password);
+        $password = rawurlencode($password);
 
         return $parts['scheme'] . '://' . $parts['user'] . ':' . $password . '@' . $parts['host']
-            . (isset($parts['port']) ? ':' . $parts['port'] : '')
+            // Neon URLs carry no port; without one Laravel would take DB_PORT from .env (a local port).
+            . ':' . ($parts['port'] ?? 5432)
             . ($parts['path'] ?? '')
             . (isset($parts['query']) ? '?' . $parts['query'] : '');
     }

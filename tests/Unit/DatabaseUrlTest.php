@@ -18,6 +18,7 @@ class DatabaseUrlTest extends TestCase
         $this->assertSame('ep-cool-darkness-a1b2c3-pooler.us-east-1.aws.neon.tech', $config['host']);
         $this->assertSame('neondb', $config['database']);
         $this->assertSame('require', $config['sslmode']);
+        $this->assertSame(5432, $config['port'], 'No port in a Neon URL must not fall back to DB_PORT from .env.');
     }
 
     public function test_direct_host_and_already_prefixed_or_other_urls_are_left_alone(): void
@@ -25,7 +26,7 @@ class DatabaseUrlTest extends TestCase
         $this->assertStringContainsString('endpoint%3Dep-abc-123%24secret',
             DatabaseUrl::withNeonEndpoint('postgresql://u:secret@ep-abc-123.eu-central-1.aws.neon.tech/db'));
 
-        $prefixed = 'postgresql://u:endpoint%3Dep-abc-123%24secret@ep-abc-123.eu-central-1.aws.neon.tech/db';
+        $prefixed = 'postgresql://u:endpoint%3Dep-abc-123%24secret@ep-abc-123.eu-central-1.aws.neon.tech:5432/db';
         $this->assertSame($prefixed, DatabaseUrl::withNeonEndpoint($prefixed));
 
         $other = 'postgres://u:secret@db.example.com:5432/app?sslmode=require';
