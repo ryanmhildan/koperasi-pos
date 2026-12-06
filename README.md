@@ -127,7 +127,8 @@ Login memakai **NRP**, bukan email. Seeder membuat akun berikut dengan kata sand
 | Kasir | `002` | Menu kasir dan penerimaan barang (GRN, tanpa ubah/hapus) |
 | Anggota | `101` – `105` | Portal anggota |
 
-Akun ini hanya untuk pengembangan lokal. Ganti kata sandinya sebelum aplikasi dipakai sungguhan.
+Akun ini hanya untuk pengembangan lokal dan **tidak dibuat saat `APP_ENV=production`**. Di produksi, buat admin
+dengan `php artisan koperasi:admin` (lihat [Checklist deploy](#checklist-sebelum-dan-sesudah-deploy)).
 
 Sebelum transaksi pertama, kasir harus **membuka shift**: pilih lokasi kasir dan isi saldo awal.
 Produk hanya muncul di layar kasir jika punya stok dan harga jual di lokasi tersebut.
@@ -142,7 +143,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 94 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 99 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.
@@ -161,6 +162,39 @@ Repository ini menyertakan konfigurasi untuk dua target:
 - **Heroku**: [`Procfile`](Procfile) menjalankan Apache dengan root `public/`.
 
 Keduanya memerlukan database PostgreSQL eksternal melalui `DB_URL` atau variabel `DB_*`.
+
+Di Vercel, filesystem hanya bisa ditulis di `/tmp`. [`api/index.php`](api/index.php) sudah mengarahkan view
+terkompilasi, cache framework, dan log ke sana, serta session dan cache ke database, kecuali variabel itu sudah
+diset di pengaturan proyek Vercel.
+
+### Checklist sebelum dan sesudah deploy
+
+1. **Environment variable produksi** (pengaturan proyek Vercel):
+   `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` (dari `php artisan key:generate --show`), `APP_URL`,
+   `APP_LOCALE=id`, koneksi database (`DB_URL` atau `DB_*`), dan aturan koperasi `KOPERASI_*`
+   (lihat [Konfigurasi dan keamanan](#konfigurasi-dan-keamanan)). Pertimbangkan `KOPERASI_PENDAFTARAN_TERBUKA=false`.
+2. **Migrasi** ke database produksi, dijalankan dari komputer Anda dengan koneksi produksi:
+   ```powershell
+   php artisan migrate --force
+   ```
+3. **Database baru:** `php artisan db:seed --force` di produksi hanya membuat peran, data master, dan akun sistem
+   koperasi, tanpa akun atau produk demo. Buat admin pertama dengan kata sandi Anda sendiri:
+   ```powershell
+   php artisan koperasi:admin
+   ```
+4. **Cek keamanan:** menampilkan akun aktif yang masih memakai kata sandi bawaan (`password`) atau mudah ditebak,
+   serta `APP_DEBUG` yang menyala di produksi. Perintah ini hanya membaca, tidak mengubah apa pun:
+   ```powershell
+   php artisan koperasi:cek-keamanan
+   ```
+   Nonaktifkan akun demo yang terlanjur ada (menu **Pengguna**). Akun nonaktif tidak bisa login, dan pengguna yang
+   dinonaktifkan langsung dikeluarkan dari sesinya.
+
+### CI
+
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) menjalankan seluruh test di PostgreSQL setiap ada push ke
+`main` dan setiap pull request. Agar kode yang merusak test tidak bisa masuk ke `main`, aktifkan branch protection di
+GitHub (**Settings › Branches**) dengan *Require status checks to pass* untuk job **test**.
 
 ## Struktur repository
 

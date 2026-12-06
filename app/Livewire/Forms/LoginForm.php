@@ -38,6 +38,17 @@ class LoginForm extends Form
             ]);
         }
 
+        // Deactivated accounts (former staff, the koperasi system account) may not sign in,
+        // even with the right password.
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'form.nrp' => trans('auth.inactive'),
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
  

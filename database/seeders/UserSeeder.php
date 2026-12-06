@@ -6,6 +6,10 @@ use Illuminate\Database\Seeder;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Demo accounts for local development and tests, all with the password "password".
+ * Never run in production (see DatabaseSeeder); create real admins with `php artisan koperasi:admin`.
+ */
 class UserSeeder extends Seeder
 {
     public function run(): void
@@ -57,25 +61,6 @@ class UserSeeder extends Seeder
             $anggota->assignRole('Anggota');
 
             $anggota->ensureMemberWallets();
-        }
-
-        // Create Koperasi User
-        $koperasi = User::firstOrCreate(
-            ['nrp' => 'koperasi'],
-            [
-                'username' => 'koperasi',
-                'email' => 'koperasi@koperasi.com',
-                'password' => Hash::make('password'),
-                'full_name' => 'Koperasi',
-                'phone' => '081234567899',
-                'join_date' => now()->toDateString(),
-                'is_active' => false, // This user should not be able to log in
-            ]
-        );
-
-        // Main koperasi wallet used by the koperasi dashboard and angsuran payments
-        if (!$koperasi->hasWallet('utama')) {
-            $koperasi->createWallet(['name' => 'Utama', 'slug' => 'utama']);
         }
     }
 }

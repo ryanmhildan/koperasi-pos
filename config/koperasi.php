@@ -5,6 +5,10 @@
  * Override them in .env; amounts are whole rupiah, percentages of the year's SHU.
  */
 return [
+    // Whether anyone can create an Anggota account at /register. Set to false when the
+    // koperasi registers its members itself (Admin > Pengguna).
+    'pendaftaran_terbuka' => (bool) env('KOPERASI_PENDAFTARAN_TERBUKA', true),
+
     // Monthly mandatory savings each member pays.
     'simpanan_wajib' => (int) env('KOPERASI_SIMPANAN_WAJIB', 50000),
 

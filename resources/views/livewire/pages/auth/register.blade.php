@@ -24,11 +24,20 @@ new #[Layout('layouts.guest')] class extends Component
         'phone' => 'No. HP',
     ];
 
+    // Self-registration can be closed (KOPERASI_PENDAFTARAN_TERBUKA=false) when the koperasi
+    // registers its members itself; the page and the action then do not exist.
+    public function mount(): void
+    {
+        abort_unless(config('koperasi.pendaftaran_terbuka'), 404);
+    }
+
     /**
      * Handle an incoming registration request.
      */
     public function register(): void
     {
+        abort_unless(config('koperasi.pendaftaran_terbuka'), 404);
+
         $validated = $this->validate([
             'nrp' => ['required', 'string', 'max:50', 'unique:users,nrp', 'unique:users,username'],
             'full_name' => ['required', 'string', 'max:255'],
