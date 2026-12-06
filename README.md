@@ -143,7 +143,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 105 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 106 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.
@@ -219,6 +219,9 @@ api/index.php          Entry point untuk Vercel
 - Aturan koperasi dari AD/ART diatur di `.env` (lihat `config/koperasi.php`): nominal simpanan wajib per bulan
   (`KOPERASI_SIMPANAN_WAJIB`), simpanan pokok (`KOPERASI_SIMPANAN_POKOK`), serta persen SHU untuk jasa modal dan
   jasa usaha (`KOPERASI_SHU_JASA_MODAL`, `KOPERASI_SHU_JASA_USAHA`).
+- Zona waktu aplikasi dan database tetap **WIB (Asia/Jakarta)**, diatur di `config/app.php` dan
+  `config/database.php`, bukan lewat `.env`. Data lama dari masa UTC digeser +7 jam oleh migrasi
+  `2026_12_09_000000_move_timestamps_from_utc_to_wib`.
 - Akses setiap halaman dibatasi dengan autentikasi, peran, dan izin.
 - Ganti kredensial bawaan seeder sebelum aplikasi digunakan di luar pengembangan lokal.
 - Halaman `/register` terbuka untuk umum dan selalu membuat akun dengan peran **Anggota** beserta wallet

@@ -95,6 +95,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => 'prefer',
+            // Same zone as the app, so now() / CURRENT_TIMESTAMP in SQL match times written by PHP.
+            'timezone' => 'Asia/Jakarta',
         ],
 
         'sqlsrv' => [

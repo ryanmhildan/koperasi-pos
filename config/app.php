@@ -65,7 +65,9 @@ return [
     |
     */
 
-    'timezone' => env('APP_TIMEZONE', 'UTC'),
+    // Fixed, not from .env: stored timestamps are wall-clock WIB (columns have no zone), and the
+    // migration that moved old data from UTC assumed this. Changing it shifts every time shown.
+    'timezone' => 'Asia/Jakarta',
 
     /*
     |--------------------------------------------------------------------------
