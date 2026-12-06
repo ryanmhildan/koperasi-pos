@@ -84,7 +84,9 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => env('DB_URL', env('DATABASE_URL')),
+            // DB_URL wins; otherwise Neon's direct (unpooled) URL from the Vercel integration.
+            // Neon URLs get the endpoint ID added for PHP's older libpq (see DatabaseUrl).
+            'url' => \App\Support\DatabaseUrl::withNeonEndpoint(env('DB_URL', env('DATABASE_URL_UNPOOLED', env('DATABASE_URL')))),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),

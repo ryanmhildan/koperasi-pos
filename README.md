@@ -143,7 +143,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 106 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 108 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.
@@ -162,6 +162,10 @@ Repository ini menyertakan konfigurasi untuk dua target:
 - **Heroku**: [`Procfile`](Procfile) menjalankan Apache dengan root `public/`.
 
 Keduanya memerlukan database PostgreSQL eksternal melalui `DB_URL` atau variabel `DB_*`.
+Produksi memakai **Neon** (Vercel Storage), yang otomatis mengisi `DATABASE_URL` dan `DATABASE_URL_UNPOOLED`;
+aplikasi memakai `DB_URL` bila ada, lalu `DATABASE_URL_UNPOOLED`, lalu `DATABASE_URL`. PHP di Windows dan di
+Vercel memakai libpq lama tanpa SNI, sehingga untuk host Neon aplikasi otomatis menambahkan ID endpoint ke kata
+sandi (`app/Support/DatabaseUrl.php`). Prisma Postgres tidak bisa dipakai karena mewajibkan SNI.
 
 Di Vercel, filesystem hanya bisa ditulis di `/tmp`. [`api/index.php`](api/index.php) sudah mengarahkan view
 terkompilasi, cache framework, dan log ke sana, serta session dan cache ke database, kecuali variabel itu sudah
