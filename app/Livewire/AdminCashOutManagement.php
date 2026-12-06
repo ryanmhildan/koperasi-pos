@@ -42,6 +42,7 @@ class AdminCashOutManagement extends Component
                 'reference_id' => $transaction->cash_out_id,
             ]);
             $transaction->update(['status' => 'approved', 'processed_by' => Auth::id()]);
+            \App\Support\Audit::log('pencairan.disetujui', 'Menyetujui pencairan Rp ' . number_format((float) $amount, 0, ',', '.') . ' untuk ' . $transaction->user->full_name, $transaction);
 
             return 'approved';
         });
@@ -64,6 +65,8 @@ class AdminCashOutManagement extends Component
             if (!$transaction || $transaction->status !== 'pending') {
                 return false;
             }
+
+            \App\Support\Audit::log('pencairan.ditolak', 'Menolak pencairan Rp ' . number_format((float) $transaction->amount, 0, ',', '.') . ' dari ' . $transaction->user->full_name, $transaction);
 
             return $transaction->update([
                 'status' => 'rejected',

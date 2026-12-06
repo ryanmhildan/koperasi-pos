@@ -3,6 +3,11 @@
 namespace App\Providers;
 
 use App\Livewire\Hooks\FlashMessagesAsToasts;
+use App\Support\Audit;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
@@ -47,5 +52,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('isAnggota', function ($user) {
             return $user->hasRole('Anggota') || $user->hasRole('Admin');
         });
+
+        // Sign-ins in the audit log: who, when, from where; failed attempts name the NRP tried.
+        Event::listen(Login::class, fn (Login $e) => Audit::log('auth.masuk', 'Masuk ke aplikasi', null, null, $e->user->getAuthIdentifier()));
+        // Not for an account that was just deleted (its deletion is already in the log).
+        Event::listen(Logout::class, fn (Logout $e) => $e->user && $e->user->exists && \App\Models\User::whereKey($e->user->getAuthIdentifier())->exists()
+            && Audit::log('auth.keluar', 'Keluar dari aplikasi', null, null, $e->user->getAuthIdentifier()));
+        Event::listen(Failed::class, fn (Failed $e) => Audit::log('auth.gagal', 'Gagal masuk dengan NRP ' . mb_substr((string) ($e->credentials['nrp'] ?? '-'), 0, 50), null, null, $e->user?->getAuthIdentifier()));
     }
 }

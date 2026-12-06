@@ -116,7 +116,12 @@ class UserFormModal extends Component
         }
 
         $user = User::updateOrCreate(['user_id' => $this->userId], $updateData);
+        $rolesBefore = $user->wasRecentlyCreated ? [] : $user->getRoleNames()->all();
         $user->syncRoles($this->selectedRoles);
+        $rolesAfter = $user->fresh()->getRoleNames()->all();
+        if ($rolesBefore != $rolesAfter) {
+            \App\Support\Audit::log('pengguna.role_diubah', 'Mengubah role ' . $user->full_name . ' (NRP ' . $user->nrp . ')', $user, ['role' => ['old' => $rolesBefore, 'new' => $rolesAfter]]);
+        }
 
         session()->flash('message', $this->editMode ? 'User berhasil diupdate.' : 'User berhasil ditambahkan.');
         $this->closeModal();

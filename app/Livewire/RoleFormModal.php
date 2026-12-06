@@ -59,7 +59,10 @@ class RoleFormModal extends Component
     public function store()
     {
         $role = Role::updateOrCreate(['id' => $this->role_id], ['name' => $this->name]);
+        $before = $role->wasRecentlyCreated ? [] : $role->permissions()->pluck('name')->all();
         $role->syncPermissions($this->selectedPermissions);
+        $after = $role->permissions()->pluck('name')->all();
+        \App\Support\Audit::log('role.izin_diubah', 'Mengubah izin role ' . $role->name, null, ['ditambah' => array_values(array_diff($after, $before)), 'dicabut' => array_values(array_diff($before, $after))]);
 
         session()->flash('message', $this->role_id ? 'Role Berhasil Diperbarui.' : 'Role Berhasil Dibuat.');
 

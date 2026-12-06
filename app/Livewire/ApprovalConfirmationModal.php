@@ -63,6 +63,7 @@ class ApprovalConfirmationModal extends Component
 
             $this->generateAngsuranSchedule($pinjaman);
             $pinjaman->recalculateRemainingBalance();
+            \App\Support\Audit::log('pinjaman.disetujui', 'Menyetujui dan mencairkan pinjaman #' . $pinjaman->pinjaman_id . ' Rp ' . number_format((float) $pinjaman->loan_amount, 0, ',', '.') . ' untuk ' . $user->full_name, $pinjaman);
 
             return null;
         });

@@ -3,6 +3,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -11,7 +12,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, HasRoles, HasWallets;
+    use HasFactory, Notifiable, HasRoles, HasWallets, Auditable;
 
     protected $primaryKey = 'user_id';
     
@@ -91,5 +92,15 @@ class User extends Authenticatable
     public function salesAsCustomer()
     {
         return $this->hasMany(SalesTransaction::class, 'user_id', 'user_id');
+    }
+
+    public function auditLabel(): string
+    {
+        return 'pengguna';
+    }
+
+    public function auditName(): string
+    {
+        return $this->full_name . ' (NRP ' . $this->nrp . ')';
     }
 }

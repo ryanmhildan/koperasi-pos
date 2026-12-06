@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Location extends Model
 {
-    use HasFactory;
+    use HasFactory, Auditable;
 
     protected $primaryKey = 'location_id';
     
@@ -37,5 +38,15 @@ class Location extends Model
     public function sellingPrices()
     {
         return $this->hasMany(SellingPrice::class, 'location_id', 'location_id');
+    }
+
+    public function auditLabel(): string
+    {
+        return 'lokasi';
+    }
+
+    public function auditName(): string
+    {
+        return (string) $this->location_name;
     }
 }

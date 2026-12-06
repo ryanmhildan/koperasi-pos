@@ -60,6 +60,7 @@ new #[Layout('layouts.guest')] class extends Component
             ]);
             $user->assignRole('Anggota');
             $user->ensureMemberWallets();
+            \App\Support\Audit::log('pengguna.daftar_sendiri', 'Mendaftar sendiri sebagai Anggota: ' . $user->full_name . ' (NRP ' . $user->nrp . ')', $user, null, $user->user_id);
 
             return $user;
         });

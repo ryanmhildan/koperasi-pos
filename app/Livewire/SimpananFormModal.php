@@ -75,6 +75,7 @@ class SimpananFormModal extends Component
                 'transaction_date' => $this->transaction_date,
                 'action_by_user_id' => auth()->id(),
             ]));
+            \App\Support\Audit::log('simpanan.setoran_admin', 'Mencatat ' . Simpanan::label($this->kind) . ' Rp ' . number_format((float) $this->amount, 0, ',', '.') . ' untuk ' . $user->full_name, $user);
             session()->flash('message', 'Data simpanan berhasil ditambahkan.');
         });
 

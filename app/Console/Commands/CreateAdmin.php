@@ -65,6 +65,7 @@ class CreateAdmin extends Command
         $user->is_active = true;
         $user->save();
         $user->syncRoles(['Admin']);
+        \App\Support\Audit::log($existing ? 'pengguna.admin_diperbarui' : 'pengguna.admin_dibuat', ($existing ? 'Menjadikan Admin dan mengganti kata sandi ' : 'Membuat Admin ') . $user->full_name . ' (NRP ' . $user->nrp . ') lewat perintah koperasi:admin', $user, null, null);
 
         $this->info(($existing ? 'Akun diperbarui' : 'Akun dibuat') . ": {$user->full_name} (NRP {$user->nrp}) sekarang Admin.");
 

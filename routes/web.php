@@ -4,6 +4,7 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SalesReportExportController;
 use App\Livewire\AdminAngsuranManagement;
 use App\Livewire\AdminCashOutManagement;
+use App\Livewire\AuditLogPage;
 use App\Livewire\CategoryManagement;
 use App\Livewire\Dashboard;
 use App\Livewire\GrnCreate;
@@ -100,6 +101,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/categories', CategoryManagement::class)->name('categories');
         Route::get('/units', UnitManagement::class)->name('units');
         Route::get('/top-up-simpanan', TopUpSimpanan::class)->name('top-up-simpanan');
+        Route::get('/audit', AuditLogPage::class)->name('audit');
     });
 });
 

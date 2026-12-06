@@ -31,7 +31,7 @@ angsurannya sendiri.
 | **Keuangan koperasi** | Setoran simpanan pokok, wajib, dan sukarela (anggota mengajukan, admin menyetujui setelah uang diterima), pemantauan simpanan wajib bulanan, pinjaman, jadwal dan pembayaran angsuran, daftar tunggakan dengan pengingat WhatsApp, pencairan tunai, dan kalkulator SHU per anggota. |
 | **Portal anggota** | Ringkasan akun, simpanan, pinjaman, angsuran, pencairan, dan riwayat wallet milik sendiri. |
 | **Laporan** | Laporan penjualan per periode (omzet, laba kotor, produk terlaris, ekspor CSV untuk Excel), riwayat transaksi (detail, cetak ulang struk, pembatalan), dan riwayat shift kasir. |
-| **Pengguna dan akses** | Pengguna, peran, dan izin untuk Admin, Kasir, dan Anggota. |
+| **Pengguna dan akses** | Pengguna, peran, dan izin untuk Admin, Kasir, dan Anggota. Jejak audit: siapa mengubah apa dan kapan. |
 
 ## Tangkapan layar
 
@@ -143,7 +143,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 99 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 105 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.
@@ -227,3 +227,8 @@ api/index.php          Entry point untuk Vercel
   `storage/logs`; isi pengaturan SMTP (`MAIL_*`) agar email benar-benar terkirim di produksi.
 - Anggota tidak bisa menghapus akunnya sendiri jika sudah punya riwayat simpanan, pinjaman, pencairan, atau
   transaksi wallet, dan Admin tidak bisa menghapus akunnya sendiri.
+- **Jejak audit** (menu Admin > Jejak Audit, khusus Admin) mencatat login dan login gagal, perubahan produk,
+  harga jual, kategori, satuan, lokasi, dan pengguna (nilai lama dan baru; kata sandi tidak pernah dicatat),
+  perubahan role dan izin, persetujuan simpanan, pinjaman, dan pencairan, pembatalan transaksi, setoran dan
+  penarikan kas koperasi, serta stock opname. Catatan hanya bisa ditambah, tidak bisa diubah atau dihapus dari
+  aplikasi. Perubahan tanpa pengguna login (seeder) tidak dicatat.

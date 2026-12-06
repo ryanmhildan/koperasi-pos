@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, Auditable;
 
     protected $primaryKey = 'product_id';
 
@@ -93,5 +94,15 @@ class Product extends Model
     {
         $avg = $this->sellingPrices()->avg('selling_price');
         return $avg ?? 0;
+    }
+
+    public function auditLabel(): string
+    {
+        return 'produk';
+    }
+
+    public function auditName(): string
+    {
+        return $this->product_name . ' (' . $this->product_code . ')';
     }
 }

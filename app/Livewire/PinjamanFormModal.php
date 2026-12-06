@@ -91,7 +91,7 @@ class PinjamanFormModal extends Component
 
     private function store()
     {
-        Pinjaman::create([
+        $created = Pinjaman::create([
             'user_id' => $this->user_id,
             'loan_amount' => $this->loan_amount,
             'interest_rate' => $this->interest_rate,
@@ -102,6 +102,7 @@ class PinjamanFormModal extends Component
             'status' => 'pending', // Always create as pending
             'remaining_balance' => $this->loan_amount,
         ]);
+        \App\Support\Audit::log('pinjaman.dibuat', 'Mencatat pengajuan pinjaman #' . $created->pinjaman_id . ' Rp ' . number_format((float) $created->loan_amount, 0, ',', '.'), $created);
 
         session()->flash('message', 'Pinjaman berhasil ditambahkan dan menunggu persetujuan.');
         $this->closeModalAndRefresh();
@@ -118,7 +119,7 @@ class PinjamanFormModal extends Component
              // In a real-world app, more checks would be needed.
         }
 
-        $pinjaman->update([
+        $pinjaman->fill([
             'user_id' => $this->user_id,
             'loan_amount' => $this->loan_amount,
             'interest_rate' => $this->interest_rate,
@@ -128,6 +129,9 @@ class PinjamanFormModal extends Component
             'loan_date' => $this->loan_date,
             'status' => $this->status,
         ]);
+        $changes = \App\Support\Audit::diff($pinjaman); // before save, while the old values are known
+        $pinjaman->save();
+        \App\Support\Audit::log('pinjaman.diubah', 'Mengubah pinjaman #' . $pinjaman->pinjaman_id, $pinjaman, $changes);
 
         session()->flash('message', 'Pinjaman berhasil diupdate.');
         $this->closeModalAndRefresh();

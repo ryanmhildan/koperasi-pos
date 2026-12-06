@@ -66,6 +66,8 @@ class VoidSale
                 ]);
             }
 
+            \App\Support\Audit::log('penjualan.dibatalkan', 'Membatalkan transaksi ' . $sale->transaction_number . ' Rp ' . number_format((float) $sale->total_amount, 0, ',', '.') . ' (' . $sale->payment_method . ')', $sale, null, $by->user_id);
+
             return $sale;
         });
     }

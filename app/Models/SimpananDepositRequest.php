@@ -49,6 +49,7 @@ class SimpananDepositRequest extends Model
                 ]));
 
             $request->update(['status' => 'approved', 'processed_by' => $admin->user_id, 'processed_at' => now()]);
+            \App\Support\Audit::log('simpanan.setoran_disetujui', 'Menyetujui setoran ' . Simpanan::label($request->kind) . ' Rp ' . number_format((float) $request->amount, 0, ',', '.') . ' untuk ' . $request->user->full_name, $request, null, $admin->user_id);
 
             return $request;
         });
@@ -68,6 +69,8 @@ class SimpananDepositRequest extends Model
                 'processed_by' => $admin->user_id,
                 'processed_at' => now(),
             ]);
+
+            \App\Support\Audit::log('simpanan.setoran_ditolak', 'Menolak pengajuan setoran Rp ' . number_format((float) $request->amount, 0, ',', '.') . ' dari ' . $request->user->full_name, $request, null, $admin->user_id);
 
             return $request;
         });

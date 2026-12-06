@@ -134,6 +134,7 @@ class KoperasiDashboard extends Component
                     'action_by_user_name' => Auth::user()->full_name,
                 ];
                 $type === 'deposit' ? $wallet->deposit($amount, $meta) : $wallet->withdraw($amount, $meta);
+                \App\Support\Audit::log('kas.' . ($type === 'deposit' ? 'setor' : 'tarik'), ($type === 'deposit' ? 'Menyetor ke' : 'Menarik dari') . ' kas koperasi Rp ' . number_format((float) $amount, 0, ',', '.') . ': ' . $meta['description']);
             });
 
             session()->flash('message', $type === 'deposit' ? 'Setoran ke kas koperasi tercatat.' : 'Penarikan dari kas koperasi tercatat.');

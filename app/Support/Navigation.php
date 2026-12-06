@@ -45,6 +45,7 @@ class Navigation
                 ['label' => 'Kategori', 'description' => 'Kategori produk.', 'route' => 'admin.categories', 'permission' => 'view categories', 'icon' => 'tags'],
                 ['label' => 'Satuan', 'description' => 'Satuan produk.', 'route' => 'admin.units', 'permission' => 'view units', 'icon' => 'scale'],
                 ['label' => 'Top Up Simpanan', 'description' => 'Tambah saldo simpanan anggota.', 'route' => 'admin.top-up-simpanan', 'permission' => 'edit users', 'icon' => 'plus'],
+                ['label' => 'Jejak Audit', 'description' => 'Siapa mengubah apa dan kapan.', 'route' => 'admin.audit', 'permission' => 'edit users', 'icon' => 'shield'],
             ]],
             ['title' => 'Akun Saya', 'items' => [
                 ['label' => 'Ringkasan Akun', 'description' => 'Saldo simpanan dan pinjaman.', 'route' => 'me.summary', 'permission' => 'isAnggota', 'icon' => 'user'],

@@ -47,6 +47,7 @@ class MarkAsPaidConfirmationModal extends Component
             // Both columns: the member's page reads paid_date, older admin code wrote payment_date.
             $angsuran->forceFill(['status' => 'paid', 'paid_date' => now(), 'payment_date' => now()])->save();
             $angsuran->pinjaman?->recalculateRemainingBalance();
+            \App\Support\Audit::log('angsuran.ditandai_lunas', 'Menandai lunas angsuran #' . $angsuran->angsuran_id . ' pinjaman #' . $angsuran->pinjaman_id . ' Rp ' . number_format((float) $angsuran->amount, 0, ',', '.'), $angsuran);
 
             return $angsuran;
         });

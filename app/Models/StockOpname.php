@@ -108,6 +108,9 @@ class StockOpname extends Model
                 ]);
             }
 
+            $diff = $opname->items()->where('difference', '!=', 0);
+            \App\Support\Audit::log('stok.opname', 'Stock opname di ' . ($opname->location?->location_name ?? 'lokasi #' . $locationId) . ': ' . count($lines) . ' produk dihitung, ' . (clone $diff)->count() . ' selisih senilai Rp ' . number_format((float) $diff->sum('value'), 0, ',', '.'), $opname, null, $by->user_id);
+
             return $opname;
         });
     }

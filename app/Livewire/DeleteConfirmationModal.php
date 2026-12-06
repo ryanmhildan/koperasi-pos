@@ -49,6 +49,7 @@ class DeleteConfirmationModal extends Component
         
         // No need to handle wallet logic since pending loans are not disbursed.
         $pinjaman->angsuran()->delete();
+        \App\Support\Audit::log('pinjaman.dihapus', 'Menghapus pengajuan pinjaman #' . $pinjaman->pinjaman_id . ' Rp ' . number_format((float) $pinjaman->loan_amount, 0, ',', '.'), $pinjaman, ['lama' => $pinjaman->only(['user_id', 'loan_amount', 'tenor_months', 'loan_purpose'])]);
         $pinjaman->delete();
         
         session()->flash('message', 'Pinjaman berhasil dihapus.');

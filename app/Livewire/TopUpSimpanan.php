@@ -63,6 +63,7 @@ class TopUpSimpanan extends Component
             $simpananWallet->deposit((int) $this->amount, Simpanan::meta($this->kind, $period, $this->description, [
                 'action_by_user_id' => auth()->id(),
             ]));
+            \App\Support\Audit::log('simpanan.top_up', 'Mencatat ' . Simpanan::label($this->kind) . ' Rp ' . number_format((float) $this->amount, 0, ',', '.') . ' untuk ' . $this->selectedUser->full_name, $this->selectedUser);
 
             $this->dispatch('toast', type: 'success', message: 'Transaksi berhasil diproses.');
 
