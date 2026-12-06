@@ -27,10 +27,12 @@ class Navigation
                 ['label' => 'Dashboard Koperasi', 'description' => 'Ringkasan keuangan koperasi.', 'route' => 'koperasi.dashboard', 'permission' => 'view koperasi dashboard', 'icon' => 'chart'],
                 ['label' => 'Ringkasan Anggota', 'description' => 'Saldo dan pinjaman semua anggota.', 'route' => 'koperasi.financial-summary', 'permission' => 'view koperasi dashboard', 'icon' => 'clipboard'],
                 ['label' => 'Simpanan', 'description' => 'Setoran dan persetujuannya.', 'route' => 'koperasi.simpanan', 'permission' => 'view simpanan', 'icon' => 'banknotes'],
+                ['label' => 'Simpanan Wajib', 'description' => 'Siapa yang sudah dan belum bayar bulan ini.', 'route' => 'koperasi.simpanan-wajib', 'permission' => 'view simpanan', 'icon' => 'calendar'],
                 ['label' => 'Pinjaman', 'description' => 'Pengajuan dan persetujuan pinjaman.', 'route' => 'koperasi.pinjaman', 'permission' => 'view pinjaman', 'icon' => 'card'],
                 ['label' => 'Angsuran', 'description' => 'Jadwal dan pembayaran angsuran.', 'route' => 'koperasi.angsuran', 'permission' => 'view angsuran', 'icon' => 'calendar'],
                 ['label' => 'Tunggakan', 'description' => 'Angsuran terlambat dan jatuh tempo minggu ini, kirim pengingat.', 'route' => 'koperasi.tunggakan', 'permission' => 'view angsuran', 'icon' => 'clock'],
                 ['label' => 'Pencairan', 'description' => 'Setujui atau tolak penarikan tunai.', 'route' => 'koperasi.cashout', 'permission' => 'view cashout', 'icon' => 'download'],
+                ['label' => 'SHU', 'description' => 'Hitung pembagian Sisa Hasil Usaha per anggota.', 'route' => 'koperasi.shu', 'permission' => 'view koperasi dashboard', 'icon' => 'chart'],
             ]],
             ['title' => 'Admin', 'items' => [
                 ['label' => 'Pengguna', 'description' => 'Akun dan peran pengguna.', 'route' => 'admin.users', 'permission' => 'view users', 'icon' => 'users'],

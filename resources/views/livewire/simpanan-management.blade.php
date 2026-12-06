@@ -31,7 +31,7 @@
                                         <tr>
                                             <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Anggota</th>
                                             <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Diajukan</th>
-                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Catatan</th>
+                                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Jenis</th>
                                             <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Jumlah</th>
                                             <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Aksi</th>
                                         </tr>
@@ -41,7 +41,7 @@
                                             <tr wire:key="pending-deposit-{{ $request->deposit_request_id }}">
                                                 <td class="px-3 py-2">{{ $request->user->full_name }} <span class="text-gray-500">({{ $request->user->nrp }})</span></td>
                                                 <td class="px-3 py-2 whitespace-nowrap">{{ $request->created_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
-                                                <td class="px-3 py-2">{{ $request->notes ?? '-' }}</td>
+                                                <td class="px-3 py-2">{{ \App\Support\Simpanan::label($request->kind) }}{{ $request->kind === 'wajib' && $request->period ? ' ' . $request->period->isoFormat('MMMM YYYY') : '' }}@if ($request->notes) <span class="text-gray-500">· {{ $request->notes }}</span>@endif</td>
                                                 <td class="px-3 py-2 text-right whitespace-nowrap">@rupiah($request->amount)</td>
                                                 <td class="px-3 py-2 text-right whitespace-nowrap">
                                                     <x-primary-button wire:click="approveDeposit({{ $request->deposit_request_id }})" wire:confirm="Setujui setoran @rupiah($request->amount) untuk {{ $request->user->full_name }}? Pastikan uangnya sudah diterima." wire:loading.attr="disabled">Setujui</x-primary-button>

@@ -5,6 +5,8 @@ namespace App\Livewire;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\User;
+use App\Support\Simpanan;
+use Illuminate\Support\Carbon;
 
 class TopUpSimpanan extends Component
 {
@@ -14,19 +16,27 @@ class TopUpSimpanan extends Component
     public $showModal = false;
     public $selectedUser;
     public $amount;
-    public $transactionType = 'deposit';
+    public $kind = 'sukarela';
+    // "2026-12": the month a simpanan wajib payment is for.
+    public $period;
     public $description;
 
     protected $listeners = ['transactionProcessed' => '$refresh'];
 
-    protected $rules = [
-        'amount' => 'required|integer|min:1|max:1000000000',
-        'description' => 'nullable|string|max:255',
-    ];
+    protected function rules()
+    {
+        return [
+            'kind' => 'required|in:' . implode(',', array_keys(Simpanan::KINDS)),
+            'period' => 'required_if:kind,wajib|nullable|date_format:Y-m',
+            'amount' => 'required|integer|min:1|max:1000000000',
+            'description' => 'nullable|string|max:255',
+        ];
+    }
 
     public function openModal(User $user)
     {
         $this->selectedUser = $user;
+        $this->period = now()->format('Y-m');
         $this->showModal = true;
     }
 
@@ -34,7 +44,7 @@ class TopUpSimpanan extends Component
     {
         $this->selectedUser = null;
         $this->showModal = false;
-        $this->reset(['amount', 'description']);
+        $this->reset(['amount', 'description', 'kind', 'period']);
     }
 
     public function processTransaction()
@@ -49,7 +59,10 @@ class TopUpSimpanan extends Component
                 $simpananWallet = $this->selectedUser->getWallet('simpanan');
             }
 
-            $simpananWallet->deposit($this->amount, ['description' => $this->description]);
+            $period = $this->kind === 'wajib' ? Carbon::createFromFormat('Y-m', $this->period)->startOfMonth() : null;
+            $simpananWallet->deposit((int) $this->amount, Simpanan::meta($this->kind, $period, $this->description, [
+                'action_by_user_id' => auth()->id(),
+            ]));
 
             $this->dispatch('toast', type: 'success', message: 'Transaksi berhasil diproses.');
 

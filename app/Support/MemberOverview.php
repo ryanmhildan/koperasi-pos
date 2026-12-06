@@ -42,6 +42,8 @@ class MemberOverview
                 'dueSoon' => $nextInstallment->due_date->between(today(), today()->addDays(7)),
             ] : null,
             'pending' => $pending,
+            // This month's simpanan wajib: lunas / menunggu / kurang / belum.
+            'wajib' => (array) (new SimpananWajibMonth(now()))->statusFor($user) + ['month' => now()],
             'recent' => $simpanan ? $simpanan->transactions()->latest()->limit(5)->get() : collect(),
         ];
     }

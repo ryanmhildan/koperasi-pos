@@ -25,7 +25,9 @@ use App\Livewire\Report\SalesReportPage;
 use App\Livewire\Report\ShiftHistory;
 use App\Livewire\Report\TransactionHistory;
 use App\Livewire\RoleManagement;
+use App\Livewire\ShuCalculator;
 use App\Livewire\SimpananManagement;
+use App\Livewire\SimpananWajib;
 use App\Livewire\StockManagement;
 use App\Livewire\StockMovementManagement;
 use App\Livewire\TopUpSimpanan;
@@ -58,6 +60,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/dashboard', KoperasiDashboard::class)->name('dashboard')->middleware('permission:view koperasi dashboard');
         Route::get('/financial-summary', UserFinancialSummary::class)->name('financial-summary')->middleware('permission:view koperasi dashboard');
         Route::get('/simpanan', SimpananManagement::class)->name('simpanan')->middleware('permission:view simpanan');
+        Route::get('/simpanan-wajib', SimpananWajib::class)->name('simpanan-wajib')->middleware('permission:view simpanan');
+        Route::get('/shu', ShuCalculator::class)->name('shu')->middleware('permission:view koperasi dashboard');
         Route::get('/pinjaman', PinjamanManagement::class)->name('pinjaman')->middleware('permission:view pinjaman');
         Route::get('/angsuran/{pinjamanId?}', AdminAngsuranManagement::class)->name('angsuran')->middleware('permission:view angsuran');
         Route::get('/tunggakan', OverdueInstallments::class)->name('tunggakan')->middleware('permission:view angsuran');

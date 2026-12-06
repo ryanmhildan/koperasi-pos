@@ -54,11 +54,21 @@
                             <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Top Up Saldo: {{ $selectedUser->full_name }}</h3>
                             <div class="space-y-4">
                                 <div>
-                                    <label for="transactionType" class="block text-sm font-medium text-gray-700">Jenis Transaksi</label>
-                                    <select wire:model="transactionType" id="transactionType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                                        <option value="deposit">Deposit</option>
+                                    <label for="kind" class="block text-sm font-medium text-gray-700">Jenis simpanan</label>
+                                    <select wire:model.live="kind" id="kind" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                        @foreach (\App\Support\Simpanan::KINDS as $value => $label)
+                                            <option value="{{ $value }}">{{ $label }}</option>
+                                        @endforeach
                                     </select>
+                                    @error('kind') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
+                                @if ($kind === 'wajib')
+                                    <div>
+                                        <label for="period" class="block text-sm font-medium text-gray-700">Untuk bulan</label>
+                                        <input wire:model="period" type="month" id="period" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                        @error('period') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                                    </div>
+                                @endif
                                 <div>
                                     <label for="amount" class="block text-sm font-medium text-gray-700">Jumlah</label>
                                     <x-money-input wire:model="amount" id="amount" class="mt-1" />

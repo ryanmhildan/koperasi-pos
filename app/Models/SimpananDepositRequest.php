@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Support\Simpanan;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -10,11 +11,12 @@ class SimpananDepositRequest extends Model
 {
     protected $primaryKey = 'deposit_request_id';
 
-    protected $fillable = ['user_id', 'amount', 'notes', 'status', 'reject_reason', 'processed_by', 'processed_at'];
+    protected $fillable = ['user_id', 'amount', 'kind', 'period', 'notes', 'status', 'reject_reason', 'processed_by', 'processed_at'];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'processed_at' => 'datetime',
+        'period' => 'date',
     ];
 
     public function user()
@@ -40,10 +42,11 @@ class SimpananDepositRequest extends Model
             }
 
             $request->user->ensureMemberWallets();
-            $request->user->getWallet('simpanan')->deposit((int) $request->amount, [
-                'description' => 'Setoran simpanan' . ($request->notes ? ': ' . $request->notes : ''),
-                'reference_id' => $request->deposit_request_id,
-            ]);
+            $request->user->getWallet('simpanan')->deposit((int) $request->amount,
+                Simpanan::meta($request->kind ?? 'sukarela', $request->period, $request->notes, [
+                    'reference_id' => $request->deposit_request_id,
+                    'source' => 'deposit_request',
+                ]));
 
             $request->update(['status' => 'approved', 'processed_by' => $admin->user_id, 'processed_at' => now()]);
 

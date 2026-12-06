@@ -15,7 +15,23 @@
         <form wire:submit.prevent="requestDeposit" class="mb-6 p-4 bg-gray-50 rounded-lg">
             <h3 class="text-lg font-semibold">Ajukan Setoran Simpanan</h3>
             <p class="text-sm text-gray-600 mb-3">Serahkan uangnya ke pengurus koperasi. Saldo bertambah setelah admin menyetujui pengajuan ini.</p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div>
+                    <label for="kind" class="block text-sm font-medium text-gray-700">Jenis simpanan</label>
+                    <select wire:model.live="kind" id="kind" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        @foreach (\App\Support\Simpanan::KINDS as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('kind') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                </div>
+                @if ($kind === 'wajib')
+                    <div>
+                        <label for="period" class="block text-sm font-medium text-gray-700">Untuk bulan</label>
+                        <input wire:model="period" type="month" id="period" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        @error('period') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                    </div>
+                @endif
                 <div>
                     <label for="amount" class="block text-sm font-medium text-gray-700">Jumlah (Rp)</label>
                     <x-money-input wire:model="amount" id="amount" class="mt-1 sm:text-sm" placeholder="Minimal 10.000" />
@@ -42,7 +58,7 @@
                         <tr>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catatan</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                         </tr>
                     </thead>
@@ -51,7 +67,10 @@
                             <tr wire:key="deposit-request-{{ $request->deposit_request_id }}">
                                 <td class="px-6 py-4 whitespace-nowrap">{{ $request->created_at->isoFormat('D MMM YYYY, HH:mm') }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap">@rupiah($request->amount)</td>
-                                <td class="px-6 py-4">{{ $request->notes ?? '-' }}</td>
+                                <td class="px-6 py-4">
+                                    {{ \App\Support\Simpanan::label($request->kind) }}{{ $request->kind === 'wajib' && $request->period ? ' ' . $request->period->isoFormat('MMMM YYYY') : '' }}
+                                    @if ($request->notes)<span class="text-gray-500">· {{ $request->notes }}</span>@endif
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     @if ($request->status === 'pending')
                                         <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Menunggu</span>

@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use App\Models\User;
+use App\Support\Simpanan;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 
@@ -18,6 +20,8 @@ class SimpananFormModal extends Component
 
     public $isOpen = false;
     public $user_id;
+    public $kind = 'wajib';
+    public $period;
     public $amount;
     public $transaction_date;
     public $description;
@@ -30,7 +34,9 @@ class SimpananFormModal extends Component
         return [
             'user_id' => 'required|exists:users,user_id',
             'amount' => 'required|integer|min:1000|max:1000000000',
-            'description' => 'required|string|max:255',
+            'kind' => 'required|in:' . implode(',', array_keys(Simpanan::KINDS)),
+            'period' => 'required_if:kind,wajib|nullable|date_format:Y-m',
+            'description' => 'nullable|string|max:255',
             'transaction_date' => 'required|date',
         ];
     }
@@ -40,6 +46,7 @@ class SimpananFormModal extends Component
         // Removed role filtering to show all users
         $this->users = User::orderBy('full_name')->get();
         $this->transaction_date = now()->format('Y-m-d');
+        $this->period = now()->format('Y-m');
     }
 
     #[On('createSimpanan')]
@@ -63,11 +70,11 @@ class SimpananFormModal extends Component
             }
             
             // We only create new deposits. Editing/deleting transactions is not allowed.
-            $meta = [
-                'description' => $this->description,
-                'transaction_date' => $this->transaction_date
-            ];
-            $simpananWallet->deposit($this->amount, $meta);
+            $period = $this->kind === 'wajib' ? Carbon::createFromFormat('Y-m', $this->period)->startOfMonth() : null;
+            $simpananWallet->deposit((int) $this->amount, Simpanan::meta($this->kind, $period, $this->description, [
+                'transaction_date' => $this->transaction_date,
+                'action_by_user_id' => auth()->id(),
+            ]));
             session()->flash('message', 'Data simpanan berhasil ditambahkan.');
         });
 
@@ -87,6 +94,8 @@ class SimpananFormModal extends Component
         $this->amount = null;
         $this->description = '';
         $this->transaction_date = now()->format('Y-m-d');
+        $this->kind = 'wajib';
+        $this->period = now()->format('Y-m');
     }
 
     public function render()

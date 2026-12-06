@@ -31,6 +31,10 @@ class DashboardData
             $items[] = ['label' => 'Setoran menunggu', 'hint' => 'Setujui setelah uang diterima', 'icon' => 'banknotes', 'route' => 'koperasi.simpanan',
                 'count' => SimpananDepositRequest::where('status', 'pending')->count()];
         }
+        if ($user->can('view simpanan')) {
+            $items[] = ['label' => 'Wajib belum lunas', 'hint' => 'Simpanan wajib ' . now()->isoFormat('MMMM'), 'icon' => 'calendar', 'route' => 'koperasi.simpanan-wajib',
+                'count' => (new SimpananWajibMonth(now()))->rows()->whereIn('status', [SimpananWajibMonth::BELUM, SimpananWajibMonth::KURANG])->count()];
+        }
         if ($user->can('edit cashout')) {
             $items[] = ['label' => 'Pencairan menunggu', 'hint' => 'Penarikan tunai anggota', 'icon' => 'download', 'route' => 'koperasi.cashout',
                 'count' => CashOutTransaction::where('status', 'pending')->count()];

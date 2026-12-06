@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Angsuran;
-use Illuminate\Support\Str;
+use App\Support\WhatsApp;
 use Livewire\Component;
 
 /**
@@ -18,13 +18,6 @@ class OverdueInstallments extends Component
     public static function whatsappLink(Angsuran $installment, int $amount): ?string
     {
         $user = $installment->pinjaman->user;
-        $digits = preg_replace('/\D/', '', (string) $user->phone);
-        if (strlen($digits) < 9) {
-            return null;
-        }
-        // Indonesian numbers: 08xx -> 628xx
-        $number = Str::startsWith($digits, '0') ? '62' . substr($digits, 1) : $digits;
-
         $late = $installment->due_date->lt(today());
         $text = "Halo {$user->full_name}, ini pengingat dari " . config('app.name') . '. '
             . "Angsuran pinjaman #{$installment->pinjaman_id} sebesar Rp " . number_format($amount, 0, ',', '.')
@@ -32,7 +25,7 @@ class OverdueInstallments extends Component
             . $installment->due_date->isoFormat('D MMMM YYYY') . '. '
             . 'Pembayaran bisa dilakukan dari saldo simpanan di menu Angsuran Saya atau ke pengurus koperasi. Terima kasih.';
 
-        return 'https://wa.me/' . $number . '?text=' . rawurlencode($text);
+        return WhatsApp::link($user->phone, $text);
     }
 
     public function render()

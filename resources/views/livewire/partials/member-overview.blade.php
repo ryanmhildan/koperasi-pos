@@ -44,6 +44,20 @@
 <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
     <div class="rounded-lg bg-white p-5 shadow-sm">
         <h3 class="font-semibold text-gray-900">Pengajuan Anda</h3>
+        @php($wajib = $overview['wajib'])
+        <p class="mt-3 flex items-center justify-between gap-2 text-sm">
+            <span class="text-gray-700">Simpanan wajib {{ $wajib['month']->isoFormat('MMMM') }}</span>
+            @switch($wajib['status'])
+                @case('lunas')
+                    <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Lunas</span>
+                    @break
+                @case('menunggu')
+                    <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">Menunggu persetujuan</span>
+                    @break
+                @default
+                    <a href="{{ route('me.simpanan') }}" class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 hover:bg-red-200">Kurang @rupiah($wajib['short'])</a>
+            @endswitch
+        </p>
         @forelse ($overview['pending'] as $label => $count)
             <p class="mt-3 flex items-center justify-between text-sm">
                 <span class="text-gray-700">{{ $label }}</span>

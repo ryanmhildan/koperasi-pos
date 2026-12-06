@@ -28,7 +28,7 @@ angsurannya sendiri.
 |---|---|
 | **Kasir (POS)** | Buka/tutup shift per lokasi, keranjang belanja, diskon, bayar tunai atau via wallet anggota, cetak struk thermal (otomatis atau ulang), pintasan keyboard (F1–F9). |
 | **Inventori** | Produk, kategori, satuan, lokasi, harga jual, stok per lokasi, pergerakan stok, dan penerimaan barang (GRN). |
-| **Keuangan koperasi** | Setoran simpanan (anggota mengajukan, admin menyetujui setelah uang diterima), pinjaman, jadwal dan pembayaran angsuran, daftar tunggakan dengan pengingat WhatsApp, serta pencairan tunai. |
+| **Keuangan koperasi** | Setoran simpanan pokok, wajib, dan sukarela (anggota mengajukan, admin menyetujui setelah uang diterima), pemantauan simpanan wajib bulanan, pinjaman, jadwal dan pembayaran angsuran, daftar tunggakan dengan pengingat WhatsApp, pencairan tunai, dan kalkulator SHU per anggota. |
 | **Portal anggota** | Ringkasan akun, simpanan, pinjaman, angsuran, pencairan, dan riwayat wallet milik sendiri. |
 | **Laporan** | Laporan penjualan per periode (omzet, laba kotor, produk terlaris, ekspor CSV untuk Excel), riwayat transaksi (detail, cetak ulang struk, pembatalan), dan riwayat shift kasir. |
 | **Pengguna dan akses** | Pengguna, peran, dan izin untuk Admin, Kasir, dan Anggota. |
@@ -142,7 +142,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 86 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 90 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.
@@ -182,6 +182,9 @@ api/index.php          Entry point untuk Vercel
 ## Konfigurasi dan keamanan
 
 - Konfigurasi lokal ada di `.env`. File ini diabaikan Git; jangan pernah meng-commit kredensial database.
+- Aturan koperasi dari AD/ART diatur di `.env` (lihat `config/koperasi.php`): nominal simpanan wajib per bulan
+  (`KOPERASI_SIMPANAN_WAJIB`), simpanan pokok (`KOPERASI_SIMPANAN_POKOK`), serta persen SHU untuk jasa modal dan
+  jasa usaha (`KOPERASI_SHU_JASA_MODAL`, `KOPERASI_SHU_JASA_USAHA`).
 - Akses setiap halaman dibatasi dengan autentikasi, peran, dan izin.
 - Ganti kredensial bawaan seeder sebelum aplikasi digunakan di luar pengembangan lokal.
 - Halaman `/register` terbuka untuk umum dan selalu membuat akun dengan peran **Anggota** beserta wallet

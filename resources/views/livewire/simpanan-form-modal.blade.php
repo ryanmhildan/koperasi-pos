@@ -28,6 +28,24 @@
                             @error('transaction_date') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
                         </div>
 
+                        <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <x-input-label for="kind_simpanan" value="Jenis simpanan" />
+                                <select id="kind_simpanan" wire:model.live="kind" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                    @foreach (\App\Support\Simpanan::KINDS as $value => $label)
+                                        <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @error('kind') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                            </div>
+                            @if ($kind === 'wajib')
+                                <div>
+                                    <x-input-label for="period_simpanan" value="Untuk bulan" />
+                                    <input id="period_simpanan" type="month" wire:model="period" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                                    @error('period') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                                </div>
+                            @endif
+                        </div>
                         <div>
                             <x-input-label for="amount_simpanan" :value="__('Jumlah (Rp)')" />
                             <x-money-input id="amount_simpanan" class="mt-1" wire:model="amount" placeholder="Contoh: 50.000" />
