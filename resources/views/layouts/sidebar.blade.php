@@ -20,7 +20,7 @@
         </button>
     </div>
 
-    <nav class="flex-1 overflow-y-auto py-4">
+    <nav class="sidebar-scroll flex-1 overflow-y-auto py-4">
         <a href="{{ route('dashboard') }}" title="Dashboard"
            @class([
                'mx-2 mb-2 flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
