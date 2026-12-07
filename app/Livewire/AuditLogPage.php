@@ -70,7 +70,7 @@ class AuditLogPage extends Component
                 }
             }))
             ->when($this->search !== '', fn ($q) => $q->where('description', 'ilike', '%' . $this->search . '%'))
-            ->latest('audit_id')
+            ->latest('created_at')->latest('audit_id')
             ->paginate(25);
 
         return view('livewire.audit-log-page', [

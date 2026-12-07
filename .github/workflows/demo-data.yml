@@ -1,0 +1,50 @@
+# Fills the live database with the public demo (php artisan koperasi:demo), started by hand from
+# the Actions tab. GitHub's runners sit in the US next to the Neon database, so this takes about
+# a minute instead of the half hour it takes from a laptop in Indonesia.
+#
+# Needs one repository secret, DEMO_DATABASE_URL: the Neon connection string (DATABASE_URL_UNPOOLED
+# from Vercel > Settings > Environment Variables).
+name: Demo data
+
+on:
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: 'Hapus SEMUA data dulu (termasuk akun admin Anda), lalu isi ulang demo'
+        type: boolean
+        default: false
+
+concurrency:
+  group: demo-data
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pgsql, pdo_pgsql, mbstring, bcmath, intl
+          coverage: none
+
+      - run: composer install --no-interaction --prefer-dist --no-progress --no-dev --optimize-autoloader
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Seed demo data
+        env:
+          APP_ENV: production
+          DB_CONNECTION: pgsql
+          DB_URL: ${{ secrets.DEMO_DATABASE_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then echo "Secret DEMO_DATABASE_URL belum diisi."; exit 1; fi
+          php artisan migrate --force
+          php artisan koperasi:demo --force ${{ inputs.fresh && '--fresh' || '' }}

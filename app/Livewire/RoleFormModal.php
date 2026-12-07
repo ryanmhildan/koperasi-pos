@@ -58,6 +58,13 @@ class RoleFormModal extends Component
 
     public function store()
     {
+        if (\App\Support\Demo::restricted()) {
+            session()->flash('error', \App\Support\Demo::BLOCKED_MESSAGE);
+            $this->confirmingRoleSave = false;
+            $this->dispatch('close-modal', 'confirm-role-save');
+            return;
+        }
+
         $role = Role::updateOrCreate(['id' => $this->role_id], ['name' => $this->name]);
         $before = $role->wasRecentlyCreated ? [] : $role->permissions()->pluck('name')->all();
         $role->syncPermissions($this->selectedPermissions);

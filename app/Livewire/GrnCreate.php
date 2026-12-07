@@ -108,76 +108,13 @@ class GrnCreate extends Component
         // Validate again: save() can be called directly, without going through confirmSave().
         $this->validate();
 
-        DB::transaction(function () {
-            // Create GRN Header
-            $grn = GoodReceiptNote::create([
-                'location_id' => $this->location_id,
-                'receipt_date' => $this->receipt_date,
-                'reference_number' => $this->reference_number,
-                'created_by' => auth()->id(),
-            ]);
-
-            foreach ($this->items as $item) {
-                // Create GRN Detail
-                $grn->details()->create([
-                    'product_id' => $item['product_id'],
-                    'location_id' => $this->location_id,
-                    'quantity' => $item['quantity'],
-                    'price' => $item['price'],
-                    'total_price' => $item['quantity'] * $item['price'],
-                ]);
-
-                // --- Weighted Average Cost Calculation ---
-                $stock = Stock::firstOrCreate(
-                    ['product_id' => $item['product_id'], 'location_id' => $this->location_id],
-                    ['current_stock' => 0, 'last_updated' => now()]
-                );
-                $price = Price::firstOrCreate(
-                    ['product_id' => $item['product_id'], 'location_id' => $this->location_id],
-                    ['average_price' => 0]
-                );
-
-                $current_stock = $stock->current_stock;
-                $current_avg_price = $price->average_price;
-                $new_qty = $item['quantity'];
-                $new_price = $item['price'];
-                $total_stock = $current_stock + $new_qty;
-
-                if ($total_stock > 0) {
-                    $new_avg_price = (($current_stock * $current_avg_price) + ($new_qty * $new_price)) / $total_stock;
-                } else {
-                    $new_avg_price = $new_price;
-                }
-
-                $price->average_price = $new_avg_price;
-                $price->save();
-
-                // Update Product's Selling Price
-                $product = Product::find($item['product_id']);
-                if ($product) {
-                    $product->selling_price = $new_avg_price;
-                    $product->save();
-                }
-                // --- End of Calculation ---
-
-                // Update Stock Level
-                $stock->increment('current_stock', $item['quantity']);
-                $stock->touch('last_updated');
-
-                // Create Stock Movement Record
-                StockMovement::create([
-                    'product_id' => $item['product_id'],
-                    'location_id' => $this->location_id,
-                    'movement_type' => 'in', // Corrected based on ERD
-                    'quantity' => $item['quantity'],
-                    'average_price' => $new_avg_price, // Store the new average cost
-                    'reference_type' => 'purchase', // Corrected based on ERD
-                    'reference_id' => $grn->grn_id,
-                    'movement_date' => $this->receipt_date,
-                    'created_by' => auth()->id(),
-                ]);
-            }
-        });
+        \App\Actions\ReceiveGoods::handle(
+            (int) $this->location_id,
+            $this->receipt_date,
+            $this->reference_number,
+            array_values($this->items),
+            auth()->user(),
+        );
 
         session()->flash('message', 'GRN berhasil dibuat.');
         return redirect()->route('pos.grn.index');

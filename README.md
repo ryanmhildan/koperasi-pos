@@ -130,6 +130,42 @@ Login memakai **NRP**, bukan email. Seeder membuat akun berikut dengan kata sand
 Akun ini hanya untuk pengembangan lokal dan **tidak dibuat saat `APP_ENV=production`**. Di produksi, buat admin
 dengan `php artisan koperasi:admin` (lihat [Checklist deploy](#checklist-sebelum-dan-sesudah-deploy)).
 
+### Demo publik (portofolio)
+
+Untuk situs yang dibuka orang lain, ada data demo yang lebih lengkap dan akun yang bisa dicoba siapa saja:
+
+```powershell
+php artisan koperasi:demo
+```
+
+Perintah ini **tidak menghapus apa pun**. Ia menambahkan 3 akun demo, 1 kasir dan 10 anggota bernama, 30 produk
+kantin dengan stok dan harga di dua lokasi, serta kegiatan tiga bulan terakhir: simpanan pokok/wajib/sukarela,
+lima pinjaman dengan angsurannya (ada yang lunas dan ada yang terlambat), sekitar 190 penjualan tunai dan potong
+simpanan, satu transaksi dibatalkan, satu stock opname, dan permintaan yang masih menunggu persetujuan. Datanya
+sama setiap kali dijalankan. Akun admin milik Anda tetap ada. `--fresh` mengosongkan seluruh database dulu
+(termasuk akun Anda), untuk mengulang demo dari awal.
+
+| Peran | NRP | Kata sandi |
+|---|---|---|
+| Admin | `9001` | `demo12345` |
+| Kasir | `9002` | `demo12345` |
+| Anggota | `9003` | `demo12345` |
+
+Set `KOPERASI_DEMO=true` agar halaman login menampilkan akun-akun ini dengan tombol **Masuk** sekali klik. Selama
+mode demo aktif, akun demo dipakai bersama, jadi akun demo tidak bisa mengganti kata sandi, profil, atau peran,
+tidak bisa menghapus pengguna, dan tidak bisa mengedit pengguna lain. Selebihnya (jualan, menyetujui, mencatat
+stok) berjalan normal, dan admin demo tetap bisa menambah pengguna baru.
+
+Menjalankan `koperasi:demo` dari laptop ke database yang jauh lambat (sekitar 6.000 query; dari Indonesia ke Neon
+di AS bisa setengah jam). Lebih cepat lewat GitHub Actions, yang servernya dekat dengan Neon:
+
+1. Di GitHub, **Settings › Secrets and variables › Actions › New repository secret**: nama `DEMO_DATABASE_URL`,
+   isinya connection string Neon (`DATABASE_URL_UNPOOLED` dari Vercel).
+2. **Actions › Demo data › Run workflow**. Centang opsi hapus semua data hanya jika ingin mengulang dari nol.
+
+Kalau proses terhenti di tengah, jalankan ulang dengan `--fresh` (atau centang opsi itu di workflow), lalu buat
+ulang admin Anda dengan `php artisan koperasi:admin`.
+
 Sebelum transaksi pertama, kasir harus **membuka shift**: pilih lokasi kasir dan isi saldo awal.
 Produk hanya muncul di layar kasir jika punya stok dan harga jual di lokasi tersebut.
 
@@ -143,7 +179,7 @@ php artisan test
 > `RefreshDatabase`. Test akan **menghapus isi database** yang ada di `.env`, jadi arahkan ke database
 > khusus pengujian, jangan ke database yang berisi data.
 
-Status saat ini: 108 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
+Status saat ini: 116 test lulus. Test checkout POS (`tests/Feature/PosCheckoutTest.php`)
 memastikan transaksi tersimpan utuh atau dibatalkan seluruhnya. Test keuangan (`tests/Feature/FinanceTest.php`)
 memastikan uang simpanan, pinjaman, angsuran, dan pencairan hanya berpindah lewat jalur yang benar, tepat satu kali.
 Keduanya hanya berjalan di PostgreSQL.
@@ -197,7 +233,8 @@ diset di pengaturan proyek Vercel.
 ### CI
 
 [`.github/workflows/tests.yml`](.github/workflows/tests.yml) menjalankan seluruh test di PostgreSQL setiap ada push ke
-`main` dan setiap pull request. Agar kode yang merusak test tidak bisa masuk ke `main`, aktifkan branch protection di
+`main` dan setiap pull request. [`.github/workflows/demo-data.yml`](.github/workflows/demo-data.yml) mengisi data
+demo ke database produksi, hanya bila dijalankan manual (lihat [Demo publik](#demo-publik-portofolio)). Agar kode yang merusak test tidak bisa masuk ke `main`, aktifkan branch protection di
 GitHub (**Settings › Branches**) dengan *Require status checks to pass* untuk job **test**.
 
 ## Struktur repository

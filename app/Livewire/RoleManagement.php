@@ -42,6 +42,13 @@ class RoleManagement extends Component
 
     public function deleteRole()
     {
+        if (\App\Support\Demo::restricted()) {
+            session()->flash('error', \App\Support\Demo::BLOCKED_MESSAGE);
+            $this->confirmingRoleDeletion = false;
+            $this->dispatch('close-modal', 'confirm-role-deletion');
+            return;
+        }
+
         // Prevent deleting core roles if they exist
         $role = Role::findOrFail($this->role_id_to_delete);
         if (in_array($role->name, ['Admin', 'Kasir', 'Anggota Koperasi'])) {

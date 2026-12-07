@@ -98,6 +98,11 @@ class UserFormModal extends Component
         // userId/editMode come from the browser, so check the matching permission and
         // validate again: save() can be called without going through confirmUserSave().
         abort_unless(auth()->user()->can($this->userId ? 'edit users' : 'create users'), 403);
+        // Shared demo accounts may add users, but not change existing ones (passwords, roles).
+        if ($this->userId && \App\Support\Demo::restricted()) {
+            session()->flash('error', \App\Support\Demo::BLOCKED_MESSAGE);
+            return;
+        }
         $this->editMode = (bool) $this->userId;
         $this->validate($this->rules());
 

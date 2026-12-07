@@ -44,10 +44,29 @@ class UserManagement extends Component
 
     public function deleteUser()
     {
-        User::find($this->user_id)->delete();
-        session()->flash('message', 'User berhasil dihapus.');
+        abort_unless(auth()->user()->can('delete users'), 403);
         $this->confirmingUserDeletion = false;
         $this->dispatch('close-modal', 'confirm-user-deletion');
+
+        $user = User::find($this->user_id);
+        if (!$user) {
+            return;
+        }
+        if (\App\Support\Demo::restricted()) {
+            session()->flash('error', \App\Support\Demo::BLOCKED_MESSAGE);
+            return;
+        }
+        // simpanan, pinjaman and cash-outs cascade on delete: never wipe a member's financial history.
+        if ($reason = $user->deletionBlockedReason()) {
+            session()->flash('error', $reason);
+            return;
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
+            $user->wallets()->delete(); // empty wallets only: deletionBlockedReason() checked for transactions
+            $user->delete();
+        });
+        session()->flash('message', 'User berhasil dihapus.');
     }
 
     #[On('userSaved')]

@@ -17,6 +17,11 @@ new class extends Component
      */
     public function updatePassword(): void
     {
+        if (\App\Support\Demo::restricted()) {
+            $this->addError('current_password', \App\Support\Demo::BLOCKED_MESSAGE);
+            return;
+        }
+
         try {
             $validated = $this->validate([
                 'current_password' => ['required', 'string', 'current_password'],

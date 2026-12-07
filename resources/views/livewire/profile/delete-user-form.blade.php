@@ -15,6 +15,11 @@ new class extends Component
      */
     public function deleteUser(Logout $logout): void
     {
+        if (\App\Support\Demo::restricted()) {
+            $this->addError('password', \App\Support\Demo::BLOCKED_MESSAGE);
+            return;
+        }
+
         $this->validate([
             'password' => ['required', 'string', 'current_password'],
         ]);

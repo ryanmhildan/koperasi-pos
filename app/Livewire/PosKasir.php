@@ -10,6 +10,7 @@ use Bavix\Wallet\Exceptions\BalanceIsEmpty;
 use Bavix\Wallet\Exceptions\InsufficientFunds;
 use Illuminate\Support\Str;
 use App\Exceptions\PosTransactionException;
+use App\Actions\CheckoutSale;
 
 class PosKasir extends Component
 {
@@ -208,21 +209,7 @@ class PosKasir extends Component
      */
     private function priceFor(Product $product): array
     {
-        $sellingPrice = $this->cashDrawer
-            ? SellingPrice::where('product_id', $product->product_id)
-                ->where('location_id', $this->cashDrawer->location_id)
-                ->first()
-            : null;
-
-        $base = (float) ($sellingPrice->selling_price ?? $product->selling_price ?? 0);
-        // Clamp: the form allows 0-100, but never trust stored data to stay in range.
-        $pct = min(100, max(0, (float) ($sellingPrice->discount ?? 0)));
-
-        return [
-            'base' => $base,
-            'discount_pct' => $pct,
-            'price' => round($base * (100 - $pct) / 100, 2),
-        ];
+        return CheckoutSale::priceAt($product, $this->cashDrawer?->location_id);
     }
 
     private function checkStock($productId, $quantity)
@@ -329,141 +316,23 @@ class PosKasir extends Component
 
     public function processTransaction()
     {
-        if (empty($this->cart)) {
-            session()->flash('error', 'Keranjang kosong!');
-            return;
-        }
-
         if (!$this->cashDrawer || !$this->cashDrawer->location_id) {
             session()->flash('error', 'Tidak ada shift/lokasi aktif!');
             return;
         }
 
-        if (!in_array($this->transactionType, ['cash', 'wallet'], true)) {
-            session()->flash('error', 'Metode pembayaran tidak valid.');
-            return;
-        }
-
-        if ($this->transactionType === 'wallet' && !$this->selected_customer) {
-            session()->flash('error', 'Pilih pelanggan untuk transaksi wallet.');
-            return;
-        }
-
         try {
-            $transaction = DB::transaction(function () {
-                $locationId = $this->cashDrawer->location_id;
-
-                // $this->cart lives in the browser and can be edited there, so only the
-                // product id and quantity are taken from it. Name and price come from the database.
-                // Sorted by product_id so concurrent checkouts lock stock rows in the same order (no deadlock).
-                $items = [];
-                $stocks = [];
-                foreach (collect($this->cart)->sortBy('product_id') as $cartItem) {
-                    $quantity = filter_var($cartItem['quantity'] ?? null, FILTER_VALIDATE_INT);
-                    if ($quantity === false || $quantity < 1) {
-                        throw new PosTransactionException('Jumlah barang di keranjang tidak valid.');
-                    }
-
-                    $product = Product::where('is_active', true)->find($cartItem['product_id'] ?? null);
-                    if (!$product) {
-                        throw new PosTransactionException('Ada produk di keranjang yang tidak ditemukan atau tidak aktif.');
-                    }
-
-                    // Lock the stock row so two cashiers cannot sell the same last unit.
-                    $stock = Stock::where('product_id', $product->product_id)
-                                  ->where('location_id', $locationId)
-                                  ->lockForUpdate()
-                                  ->first();
-                    if (!$stock || $stock->current_stock < $quantity) {
-                        throw new PosTransactionException("Stok {$product->product_name} tidak mencukupi.");
-                    }
-
-                    $stocks[$product->product_id] = $stock;
-                    $price = $this->priceFor($product);
-                    $items[] = [
-                        'product_id' => $product->product_id,
-                        'quantity' => $quantity,
-                        'base' => $price['base'],
-                        'price' => $price['price'],
-                    ];
-                }
-
-                // sub_total is before discount; the detail rows store the discounted unit price
-                // actually charged, so their total_price adds up to total_amount.
-                $subTotal = collect($items)->sum(fn ($item) => $item['base'] * $item['quantity']);
-                $this->total = collect($items)->sum(fn ($item) => $item['price'] * $item['quantity']);
-
-                // Cash: what the customer handed over. Empty means exact money (uang pas).
-                $paid = $this->total;
-                if ($this->transactionType === 'cash') {
-                    $received = (int) round((float) $this->cashReceived);
-                    if ($received > 0 && $received < $this->total) {
-                        throw new PosTransactionException('Uang pembeli kurang dari total belanja.');
-                    }
-                    $paid = max($received, $this->total);
-                }
-
-                $simpananWallet = null;
-                if ($this->transactionType === 'wallet') {
-                    $simpananWallet = $this->selected_customer->getWallet('simpanan');
-                    if (!$simpananWallet || $simpananWallet->balance < $this->total) {
-                        throw new PosTransactionException('Saldo simpanan pelanggan tidak mencukupi.');
-                    }
-                }
-
-                $transaction = SalesTransaction::create([
-                    'transaction_number' => 'TRX-' . date('Ymd') . '-' . Str::random(6),
-                    'user_id' => $this->selected_customer->user_id ?? null,
-                    'cashier_id' => auth()->id(),
-                    'drawer_id' => $this->cashDrawer->drawer_id,
-                    'transaction_date' => today(),
-                    'transaction_time' => now()->format('H:i:s'),
-                    'sub_total' => $subTotal,
-                    'discount' => $subTotal - $this->total,
-                    'total_amount' => $this->total,
-                    'amount_paid' => $paid,
-                    'change_amount' => $paid - $this->total,
-                    'payment_method' => $this->transactionType,
-                    'status' => 'completed',
-                ]);
-
-                foreach ($items as $item) {
-                    $costPrice = Price::where('product_id', $item['product_id'])
-                                      ->where('location_id', $locationId)
-                                      ->value('average_price');
-
-                    SalesTransactionDetail::create([
-                        'transaction_id' => $transaction->transaction_id,
-                        'product_id' => $item['product_id'],
-                        'quantity' => $item['quantity'],
-                        'selling_price' => $item['price'],
-                        'average_price' => $costPrice,
-                        'total_price' => $item['price'] * $item['quantity'],
-                    ]);
-
-                    $stocks[$item['product_id']]->decrement('current_stock', $item['quantity']);
-
-                    StockMovement::create([
-                        'product_id' => $item['product_id'],
-                        'location_id' => $locationId,
-                        'movement_type' => 'out',
-                        'quantity' => $item['quantity'],
-                        'average_price' => $costPrice,
-                        'reference_type' => 'sales',
-                        'reference_id' => $transaction->transaction_id,
-                        'movement_date' => today(),
-                        'created_by' => auth()->id(),
-                    ]);
-                }
-
-                if ($this->transactionType === 'cash') {
-                    $this->cashDrawer->increment('total_sales', $this->total);
-                } elseif ($simpananWallet) {
-                    $simpananWallet->withdraw($this->total, ['description' => 'Pembelian di POS', 'reference_id' => $transaction->transaction_id]);
-                }
-
-                return $transaction;
-            });
+            // $this->cart lives in the browser and can be edited there: the action takes only
+            // product ids and quantities from it, and reads names and prices from the database.
+            $transaction = CheckoutSale::handle(
+                $this->cashDrawer,
+                $this->cart,
+                (string) $this->transactionType,
+                $this->transactionType === 'wallet' ? $this->selected_customer : null,
+                (int) round((float) $this->cashReceived),
+                Auth::user(),
+            );
+            $this->total = (float) $transaction->total_amount;
         } catch (PosTransactionException $e) {
             session()->flash('error', $e->getMessage());
             $this->loadProducts();

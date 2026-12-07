@@ -7,6 +7,10 @@
 return [
     // Whether anyone can create an Anggota account at /register. Set to false when the
     // koperasi registers its members itself (Admin > Pengguna).
+    // Public demo (portfolio): the login page lists the demo accounts made by
+    // `php artisan koperasi:demo`, and those shared accounts cannot change passwords, roles or users.
+    'demo' => (bool) env('KOPERASI_DEMO', false),
+
     'pendaftaran_terbuka' => (bool) env('KOPERASI_PENDAFTARAN_TERBUKA', true),
 
     // Monthly mandatory savings each member pays.

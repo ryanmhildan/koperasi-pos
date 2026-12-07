@@ -30,6 +30,11 @@ new class extends Component
     {
         $user = Auth::user();
 
+        if (\App\Support\Demo::restricted()) {
+            $this->addError('full_name', \App\Support\Demo::BLOCKED_MESSAGE);
+            return;
+        }
+
         $validated = $this->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->getKey(), $user->getKeyName())],

@@ -45,10 +45,9 @@ class MyAngsuran extends Component
             ->find($pinjamanId);
     }
 
-    /** Whole rupiah due for an installment (wallet balances have no cents); rounded up so it never underpays. */
     private static function amountDue(Angsuran $installment): int
     {
-        return (int) ceil(round((float) $installment->amount + (float) $installment->denda, 2));
+        return \App\Actions\PayInstallment::amountDue($installment);
     }
 
     public function updatedPinjamanId($pinjaman_id)
@@ -89,50 +88,7 @@ class MyAngsuran extends Component
         $this->authorize('pay angsuran');
 
         try {
-            $paid = DB::transaction(function () {
-                $user = Auth::user();
-                $loan = $this->ownLoan($this->pinjaman_id, lock: true);
-                if (!$loan) {
-                    throw new RuntimeException('Pinjaman tidak ditemukan atau sudah lunas.');
-                }
-
-                $installment = $loan->angsuran()
-                    ->unpaid()
-                    ->orderBy('due_date')
-                    ->lockForUpdate()
-                    ->first();
-                if (!$installment) {
-                    throw new RuntimeException('Tidak ada angsuran yang perlu dibayar saat ini.');
-                }
-
-                $amount = self::amountDue($installment);
-                $simpananWallet = $user->getWallet('simpanan');
-                if (!$simpananWallet || $simpananWallet->balance < $amount) {
-                    throw new RuntimeException('Saldo di wallet simpanan tidak mencukupi.');
-                }
-
-                $koperasiUser = User::where('username', 'koperasi')->first();
-                if (!$koperasiUser) {
-                    throw new RuntimeException('Akun koperasi belum disiapkan. Hubungi admin.');
-                }
-                $koperasiWallet = $koperasiUser->getWallet('utama')
-                    ?? $koperasiUser->createWallet(['name' => 'Utama', 'slug' => 'utama']);
-
-                $simpananWallet->transfer($koperasiWallet, $amount, [
-                    'description' => 'Pembayaran Angsuran Pinjaman #' . $loan->pinjaman_id,
-                    'reference_id' => $installment->angsuran_id,
-                ]);
-
-                $installment->forceFill([
-                    'status' => 'paid',
-                    'paid_date' => now(),
-                    'payment_date' => now(),
-                ])->save();
-
-                $loan->recalculateRemainingBalance();
-
-                return $amount;
-            });
+            $paid = \App\Actions\PayInstallment::handle((int) $this->pinjaman_id, Auth::user());
 
             session()->flash('message', 'Pembayaran angsuran Rp ' . number_format($paid, 0, ',', '.') . ' berhasil.');
         } catch (RuntimeException $e) {
