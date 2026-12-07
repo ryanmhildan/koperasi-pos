@@ -46,5 +46,10 @@ jobs:
           DB_URL: ${{ secrets.DEMO_DATABASE_URL }}
         run: |
           if [ -z "$DB_URL" ]; then echo "Secret DEMO_DATABASE_URL belum diisi."; exit 1; fi
+          # Describes the secret without printing it, to tell a mistyped secret from other errors.
+          php -r '$p = parse_url(trim(getenv("DB_URL"))); $pw = rawurldecode($p["pass"] ?? "");
+            printf("libpq %s | host %s | user %s | password: %d karakter, diawali npg_: %s, ada * atau spasi: %s\n",
+              PGSQL_LIBPQ_VERSION, $p["host"] ?? "?", $p["user"] ?? "?", strlen($pw),
+              str_starts_with($pw, "npg_") ? "ya" : "tidak", preg_match("/[*\s]/", $pw) ? "YA" : "tidak");'
           php artisan migrate --force
           php artisan koperasi:demo --force ${{ inputs.fresh && '--fresh' || '' }}
