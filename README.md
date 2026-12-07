@@ -156,15 +156,20 @@ mode demo aktif, akun demo dipakai bersama, jadi akun demo tidak bisa mengganti 
 tidak bisa menghapus pengguna, dan tidak bisa mengedit pengguna lain. Selebihnya (jualan, menyetujui, mencatat
 stok) berjalan normal, dan admin demo tetap bisa menambah pengguna baru.
 
-Menjalankan `koperasi:demo` dari laptop ke database yang jauh lambat (sekitar 6.000 query; dari Indonesia ke Neon
-di AS bisa setengah jam). Lebih cepat lewat GitHub Actions, yang servernya dekat dengan Neon:
+Menjalankan `koperasi:demo` langsung ke database yang jauh sangat lambat: sekitar 6.000 query, masing-masing
+menunggu perjalanan bolak-balik ke server. Ke Neon, bahkan dari GitHub Actions, prosesnya melewati batas 20 menit.
+Karena itu workflow **Demo data** menyalin database live ke PostgreSQL sementara di runner, mengisi data demo di
+sana (kurang dari semenit), lalu menyalin hasilnya kembali ke Neon dalam satu transaksi. Kalau ada langkah yang
+gagal, data di Neon tidak berubah.
 
 1. Di GitHub, **Settings › Secrets and variables › Actions › New repository secret**: nama `DEMO_DATABASE_URL`,
-   isinya connection string Neon (`DATABASE_URL_UNPOOLED` dari Vercel).
-2. **Actions › Demo data › Run workflow**. Centang opsi hapus semua data hanya jika ingin mengulang dari nol.
+   isinya connection string Neon (Neon console › **Connect**, *connection pooling* dimatikan, kata sandi
+   ditampilkan sebelum disalin).
+2. **Actions › Demo data › Run workflow**. Biarkan opsi "hapus semua data" tidak dicentang agar akun admin Anda
+   tetap ada. Centang hanya untuk mengulang demo dari nol; setelah itu buat ulang admin Anda dengan
+   `php artisan koperasi:admin`.
 
-Kalau proses terhenti di tengah, jalankan ulang dengan `--fresh` (atau centang opsi itu di workflow), lalu buat
-ulang admin Anda dengan `php artisan koperasi:admin`.
+Perubahan yang dibuat di situs live selama workflow berjalan (sekitar 2 menit) akan tertimpa salinan.
 
 Sebelum transaksi pertama, kasir harus **membuka shift**: pilih lokasi kasir dan isi saldo awal.
 Produk hanya muncul di layar kasir jika punya stok dan harga jual di lokasi tersebut.

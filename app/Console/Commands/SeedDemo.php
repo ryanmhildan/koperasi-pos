@@ -45,11 +45,14 @@ class SeedDemo extends Command
             return self::FAILURE;
         }
 
-        $this->info('Mengisi data demo, bisa lama kalau database-nya jauh (lihat README: lewat GitHub Actions lebih cepat)...');
+        $this->info('Mengisi data demo, bisa lama kalau database-nya jauh (lihat README: workflow Demo data lebih cepat)...');
         $started = microtime(true);
         // Not wrapped in one transaction: Bavix Wallet settles balances when each transaction
         // commits. If seeding stops halfway, start over with --fresh.
-        $this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
+        if ($this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]) !== self::SUCCESS) {
+            $this->error('Pengisian data demo gagal di tengah jalan (lihat error di atas). Ulangi dengan --fresh.');
+            return self::FAILURE;
+        }
 
         $this->newLine();
         $this->info(sprintf('Selesai dalam %d detik. Akun demo (kata sandi: %s):', microtime(true) - $started, Demo::PASSWORD));

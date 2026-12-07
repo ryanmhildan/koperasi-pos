@@ -1,9 +1,13 @@
 # Fills the live database with the public demo (php artisan koperasi:demo), started by hand from
-# the Actions tab. GitHub's runners sit in the US next to the Neon database, so this takes about
-# a minute instead of the half hour it takes from a laptop in Indonesia.
+# the Actions tab.
 #
-# Needs one repository secret, DEMO_DATABASE_URL: the Neon connection string (DATABASE_URL_UNPOOLED
-# from Vercel > Settings > Environment Variables).
+# Seeding sends about 6,000 queries, and every one of them to Neon takes a long round trip, so
+# seeding straight into Neon runs past the time limit. Instead this copies the live database into a
+# PostgreSQL on the runner, seeds there in under a minute, and copies the result back to Neon in
+# one transaction: if anything fails, Neon keeps its old data.
+#
+# Needs one repository secret, DEMO_DATABASE_URL: the Neon connection string (Neon console >
+# Connect, pooling off).
 name: Demo data
 
 on:
@@ -23,8 +27,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    env:
+      NEON_URL: ${{ secrets.DEMO_DATABASE_URL }}
+      LOCAL_URL: postgresql://postgres:postgres@127.0.0.1:5432/demo
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check the secret
+        run: |
+          if [ -z "$NEON_URL" ]; then echo "Secret DEMO_DATABASE_URL belum diisi."; exit 1; fi
+          # Describes the secret without printing it, to tell a mistyped secret from other errors.
+          php -r '$p = parse_url(trim(getenv("NEON_URL"))); $pw = rawurldecode($p["pass"] ?? "");
+            printf("host %s | user %s | password: %d karakter, diawali npg_: %s, ada * atau spasi: %s\n",
+              $p["host"] ?? "?", $p["user"] ?? "?", strlen($pw),
+              str_starts_with($pw, "npg_") ? "ya" : "tidak", preg_match("/[*\s]/", $pw) ? "YA" : "tidak");'
+
+      # The local copy runs the same PostgreSQL major version as Neon, so dumps go both ways cleanly.
+      - name: Start a local PostgreSQL like Neon's
+        run: |
+          major=$(docker run --rm --network host postgres:17-alpine psql "$NEON_URL" -tAc "select current_setting('server_version_num')::int / 10000")
+          echo "Neon: PostgreSQL $major"
+          echo "PG_MAJOR=$major" >> "$GITHUB_ENV"
+          docker run -d --name localpg --network host -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=demo "postgres:$major-alpine"
+          for i in $(seq 1 30); do docker exec localpg pg_isready -U postgres -h 127.0.0.1 && break; sleep 1; done
+
+      - name: Copy the live database here
+        run: |
+          docker exec localpg pg_dump --format=custom --no-owner --no-privileges -f /tmp/live.dump "$NEON_URL"
+          docker exec localpg pg_restore --no-owner --no-privileges --exit-on-error -d "$LOCAL_URL" /tmp/live.dump
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -34,22 +65,21 @@ jobs:
 
       - run: composer install --no-interaction --prefer-dist --no-progress --no-dev --optimize-autoloader
 
-      - name: Prepare environment
-        run: |
-          cp .env.example .env
-          php artisan key:generate
-
-      - name: Seed demo data
+      - name: Seed demo data on the local copy
         env:
           APP_ENV: production
           DB_CONNECTION: pgsql
-          DB_URL: ${{ secrets.DEMO_DATABASE_URL }}
+          DB_URL: ${{ env.LOCAL_URL }}
         run: |
-          if [ -z "$DB_URL" ]; then echo "Secret DEMO_DATABASE_URL belum diisi."; exit 1; fi
-          # Describes the secret without printing it, to tell a mistyped secret from other errors.
-          php -r '$p = parse_url(trim(getenv("DB_URL"))); $pw = rawurldecode($p["pass"] ?? "");
-            printf("libpq %s | host %s | user %s | password: %d karakter, diawali npg_: %s, ada * atau spasi: %s\n",
-              PGSQL_LIBPQ_VERSION, $p["host"] ?? "?", $p["user"] ?? "?", strlen($pw),
-              str_starts_with($pw, "npg_") ? "ya" : "tidak", preg_match("/[*\s]/", $pw) ? "YA" : "tidak");'
+          cp .env.example .env
+          php artisan key:generate
           php artisan migrate --force
           php artisan koperasi:demo --force ${{ inputs.fresh && '--fresh' || '' }}
+
+      # --clean drops and recreates every table from the copy; --single-transaction makes it all
+      # or nothing.
+      - name: Copy the result back to Neon
+        run: |
+          docker exec localpg pg_dump --format=custom --no-owner --no-privileges -f /tmp/demo.dump "$LOCAL_URL"
+          docker exec localpg pg_restore --clean --if-exists --no-owner --no-privileges --single-transaction --exit-on-error -d "$NEON_URL" /tmp/demo.dump
+          echo "Selesai. Data demo sudah ada di Neon."
